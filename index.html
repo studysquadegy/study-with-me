@@ -1,108 +1,134 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study With Me</title>
+<title>Study With Me - V2</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Study With Me","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","start_url":"."}'>
+<meta name="theme-color" content="#0f172a">
 <style>
-body{font-family:sans-serif;background:#0f172a;color:white;text-align:center;padding:20px}
-.card{background:#1e293b;padding:15px;border-radius:15px;margin:10px auto;max-width:400px}
-input,button{padding:10px;margin:5px;border-radius:10px;border:none;width:90%}
-button{background:#22c55e;font-weight:bold;cursor:pointer}
-.stop{font-size:40px;margin:10px}
-.host{background:#f59e0b}
+*{box-sizing:border-box} body{margin:0;font-family:sans-serif;background:#0f172a;color:#fff;display:flex}
+.sidebar{width:220px;background:#1e293b;min-height:100vh;padding:15px;position:fixed;right:0;top:0;transition:.3s;z-index:10}
+.sidebar button{display:block;width:100%;padding:12px;margin:6px 0;background:#334155;color:#fff;border:none;border-radius:10px;text-align:right;cursor:pointer}
+.sidebar button.active{background:#22c55e}
+.main{margin-right:220px;flex:1;padding:15px;padding-top:70px;width:100%}
+.topbar{position:fixed;top:0;right:220px;left:0;background:#020617;padding:10px 15px;display:flex;gap:15px;justify-content:center;font-size:13px;z-index:9;border-bottom:1px solid #334155}
+.topbar b{color:#facc15}
+.card{background:#1e293b;padding:15px;border-radius:15px;margin:10px 0;max-width:600px}
+input,button,select,textarea{padding:10px;margin:5px 0;border-radius:10px;border:none;width:100%}
+button{cursor:pointer;background:#22c55e;font-weight:bold;color:#000}
+.page{display:none}.page.active{display:block}
+.stop{font-size:48px;text-align:center}
+.bar{display:flex;align-items:end;gap:3px;height:100px;overflow-x:auto}
+.bar div{background:#22c55e;width:18px;min-height:5px;text-align:center;font-size:9px}
+.msg{background:#334155;padding:8px;border-radius:10px;margin:5px 0}
+.msg img,.msg video{max-width:100%;border-radius:10px}
+.hostBtn{background:#f59e0b}
+@media(max-width:700px){.sidebar{width:180px;transform:translateX(100%)}.sidebar.open{transform:none}.main{margin-right:0}.topbar{right:0}}
 </style></head>
 <body>
-<h1>🔥 Study With Me</h1>
+<!-- القايمة الشمال -->
+<div class="sidebar" id="side">
+<h2>🔥 Study With Me</h2>
+<button onclick="show('timer')" class="active">⏱️ <span data-t="timer">ستوب واتش</span></button>
+<button onclick="show('board')">🏆 <span data-t="board">ليدر بورد</span></button>
+<button onclick="show('chals')">🎯 <span data-t="chals">التحديات</span></button>
+<button onclick="show('dash')">📊 <span data-t="dash">داش بورد</span></button>
+<button onclick="show('chat')">💬 <span data-t="chat">الشات</span></button>
+<button onclick="show('dm')">📩 <span data-t="dm">كلم الهوست</span></button>
+<button onclick="toggleLang()">🌐 عربي / English</button>
+<button onclick="logout()" style="background:#ef4444">خروج</button>
+</div>
+
+<div class="topbar" id="topbar">
+<span>🔥 <span data-t="streak">ستريك</span>: <b id="tStreak">0</b></span>
+<span>⏱️ <span data-t="today">النهاردة</span>: <b id="tToday">0</b> د</span>
+<span>⭐ <span data-t="points">نقط</span>: <b id="tPoints">0</b></span>
+<button onclick="document.getElementById('side').classList.toggle('open')" style="width:auto;background:#334155;color:#fff;padding:5px 10px">☰</button>
+</div>
+
+<div class="main">
 <div id="login" class="card">
-<h3>دخول</h3>
-<input id="uid" placeholder="ID بتاعك - مثلا ahmed1">
+<h3>دخول / Login</h3>
+<input id="uid" placeholder="ID">
 <input id="pass" type="password" placeholder="Password">
-<input id="name" placeholder="اسمك">
-<button onclick="login()">دخول / تسجيل</button>
-<p style="font-size:12px">أول واحد يسجل بـ ID: host هيبقى هو الهوست</p>
+<input id="name" placeholder="اسمك / Name">
+<button onclick="login()">دخول</button>
+<p style="font-size:12px">أول واحد بـ ID: host هو الهوست</p>
 </div>
+
 <div id="app" style="display:none">
-<div class="card"><h2 id="welcome"></h2>
-<p>🔥 ستريك: <b id="streak">0</b> يوم | ⭐ نقاطك: <b id="points">0</b></p>
-<p>ذاكرت النهاردة: <b id="today">0</b> دقيقة</p></div>
-<div class="card"><h3>⏱️ ستوب واتش</h3>
-<div class="stop" id="timer">00:00:00</div>
-<button onclick="startTimer()">ابدأ مذاكرة</button>
-<button onclick="stopTimer()" style="background:#ef4444">وقف واحفظ</button>
-<p style="font-size:12px">لو خرجت من الأبب ورجعت هتلاقيه لسه شغال</p></div>
-<div class="card"><h3>🎯 التحديات</h3><div id="challenges"></div>
-<div id="hostPanel" style="display:none">
-<input id="chTitle" placeholder="اسم التحدي - مثلا 3 ساعات EST">
-<button class="host" onclick="addChallenge()">+ ضيف تحدي</button></div></div>
-<div class="card"><h3>🏆 الليدر بورد</h3><div id="board"></div></div>
-<button onclick="logout()">خروج</button>
+<!-- 1 ستوب واتش -->
+<div id="p-timer" class="page active"><div class="card"><h3 data-t="timer">ستوب واتش</h3><div class="stop" id="timer">00:00:00</div><button onclick="startTimer()">ابدأ / Start</button><button onclick="stopTimer()" style="background:#ef4444;color:#fff">وقف واحفظ / Stop</button></div></div>
+<!-- 2 ليدر بورد -->
+<div id="p-board" class="page"><div class="card"><h3 data-t="board">ليدر بورد</h3><div id="board"></div></div></div>
+<!-- 3 تحديات -->
+<div id="p-chals" class="page"><div class="card"><h3 data-t="chals">التحديات</h3><div id="challenges"></div><div id="hostPanel" style="display:none"><input id="chTitle" placeholder="اسم التحدي"><button class="hostBtn" onclick="addChallenge()">+ ضيف تحدي</button></div></div></div>
+<!-- 4 داش بورد -->
+<div id="p-dash" class="page"><div class="card"><h3 data-t="dash">داش بورد بتاعي</h3><p>الشهر ده: <b id="monthH">0</b> ساعة | السنة: <b id="yearH">0</b> ساعة | الكلي: <b id="totalH">0</b> ساعة</p><p>كل يوم آخر 30 يوم:</p><div class="bar" id="chart"></div><div id="dashList"></div></div></div>
+<!-- 5 شات -->
+<div id="p-chat" class="page"><div class="card"><h3 data-t="chat">الشات العام</h3><div id="chatBox"></div><div id="chatInput"><input id="chatText" placeholder="اكتب رسالة..."><input type="file" id="chatFile" accept="image/*,video/*"><button onclick="sendChat()">ابعت</button><div id="hostChatCtrl" style="display:none"><button class="hostBtn" onclick="toggleChat()">قفل / فتح الشات للكل</button></div></div></div></div>
+<!-- 6 رسائل الهوست -->
+<div id="p-dm" class="page"><div class="card"><h3 data-t="dm">كلم الهوست</h3><div id="dmBox"></div><input id="dmText" placeholder="اسأل الهوست..."><button onclick="sendDM()">ابعت للهوست</button></div></div>
 </div>
+</div>
+
 <script>
-let users = JSON.parse(localStorage.getItem('users')||'{}');
-let challenges = JSON.parse(localStorage.getItem('chals')||'[]');
-let current=null, timerInt=null;
-function save(){localStorage.setItem('users',JSON.stringify(users));localStorage.setItem('chals',JSON.stringify(challenges));}
+// حفظ الداتا من غير ما تضيع في التحديثات - V2
+const KEY='swm_v2';
+let DB = JSON.parse(localStorage.getItem(KEY)||'{"users":{},"chals":[],"chat":[],"dms":[],"chatLocked":false,"lang":"ar"}');
+let current = localStorage.getItem('swm_current');
+function save(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+let T = {
+ ar:{timer:'ستوب واتش',board:'ليدر بورد',chals:'التحديات',dash:'داش بورد',chat:'الشات',dm:'كلم الهوست',streak:'ستريك',today:'النهاردة',points:'نقط'},
+ en:{timer:'Stopwatch',board:'Leaderboard',chals:'Challenges',dash:'Dashboard',chat:'Chat',dm:'DM Host',streak:'Streak',today:'Today',points:'Points'}
+};
+function applyLang(){ let l=DB.lang; document.querySelectorAll('[data-t]').forEach(e=>{ e.innerText=T[l][e.dataset.t]||e.innerText }); document.documentElement.lang=l; document.documentElement.dir = l==='ar'?'rtl':'ltr'; }
+function toggleLang(){ DB.lang = DB.lang==='ar'?'en':'ar'; save(); applyLang(); render(); }
+function show(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('p-'+id).classList.add('active'); document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active')); document.getElementById('side').classList.remove('open'); }
 function login(){
  let id=document.getElementById('uid').value.trim(), pw=document.getElementById('pass').value, nm=document.getElementById('name').value.trim()||id;
  if(!id||!pw) return alert('اكتب ID و Password');
- if(users[id]){ if(users[id].pass!==pw) return alert('الباسورد غلط'); }
- else{ users[id]={pass:pw,name:nm,points:0,streak:0,lastActive:Date.now(),totalMin:0, todayMin:0, todayDate:new Date().toDateString()}; save(); }
- current=id; checkStreak(); document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; render();
+ if(DB.users[id]){ if(DB.users[id].pass!==pw) return alert('باسورد غلط'); }
+ else{ DB.users[id]={pass:pw,name:nm,points:0,streak:0,lastActive:Date.now(),history:{}}; save(); }
+ current=id; localStorage.setItem('swm_current',id); checkStreak();
+ document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; render();
 }
-function checkStreak(){
- let u=users[current]; let diff=(Date.now()-u.lastActive)/(1000*60*60*24);
- if(diff>=7){ u.streak=0; alert('عدى اسبوع مدخلتش! الستريك بتاعك ضاع 😢'); }
- let today=new Date().toDateString();
- if(u.lastLoginDate!==today){ if(diff<2) u.streak++; u.lastLoginDate=today; }
- u.lastActive=Date.now(); save();
-}
-function startTimer(){
- let u=users[current]; if(u.startTime) return alert('التايمر شغال اصلا');
- u.startTime=Date.now(); save(); render();
-}
-function stopTimer(){
- let u=users[current]; if(!u.startTime) return alert('شغل التايمر الاول');
- let mins=Math.floor((Date.now()-u.startTime)/60000); if(mins<1) mins=1;
- let pts=Math.floor(mins*100/60);
- u.points+=pts; u.totalMin+=mins; u.todayMin+=mins; u.startTime=null; u.lastActive=Date.now(); save();
- alert('عاش! ذاكرت '+mins+' دقيقة وخدت '+pts+' نقطة');
- render();
-}
-function addChallenge(){
- if(current!=='host') return;
- let t=document.getElementById('chTitle').value; if(!t) return;
- challenges.push({id:Date.now(),title:t,joined:[],done:[]}); save(); render();
-}
-function joinCh(id){ let c=challenges.find(x=>x.id===id); if(!c.joined.includes(current)) c.joined.push(current); save(); render(); }
-function approveCh(chId,userId){
- if(current!=='host') return;
- let c=challenges.find(x=>x.id===chId); if(!c.done.includes(userId)){ c.done.push(userId); users[userId].points+=400; save(); alert('تم! +400 نقطة لـ '+users[userId].name); render(); }
-}
+function checkStreak(){ let u=DB.users[current]; let diff=(Date.now()-u.lastActive)/(1000*60*60*24); if(diff>=7) u.streak=0; let today=new Date().toDateString(); if(u.lastLoginDate!==today){ if(diff<2 && u.lastLoginDate) u.streak++; if(!u.lastLoginDate) u.streak=1; u.lastLoginDate=today; } u.lastActive=Date.now(); save(); }
+function logout(){ localStorage.removeItem('swm_current'); location.reload(); }
+function startTimer(){ let u=DB.users[current]; if(u.startTime) return alert('شغال'); u.startTime=Date.now(); save(); }
+function stopTimer(){ let u=DB.users[current]; if(!u.startTime) return alert('شغل الأول'); let mins=Math.max(1,Math.floor((Date.now()-u.startTime)/60000)); let pts=Math.floor(mins*100/60); u.points+=pts; u.startTime=null; let d=new Date().toDateString(); u.history[d]=(u.history[d]||0)+mins; u.lastActive=Date.now(); save(); alert('عاش! '+mins+' دقيقة = '+pts+' نقطة'); render(); }
+function addChallenge(){ if(current!=='host') return; let t=document.getElementById('chTitle').value; if(!t) return; DB.chals.push({id:Date.now(),title:t,joined:[],done:[]}); save(); render(); }
+function joinCh(id){ let c=DB.chals.find(x=>x.id===id); if(!c.joined.includes(current)) c.joined.push(current); save(); render(); }
+function approveCh(cid,uid){ if(current!=='host') return; let c=DB.chals.find(x=>x.id===cid); if(!c.done.includes(uid)){ c.done.push(uid); DB.users[uid].points+=400; save(); render(); } }
+function sendChat(){ if(DB.chatLocked && current!=='host') return alert('الشات مقفول من الهوست'); let txt=document.getElementById('chatText').value; let f=document.getElementById('chatFile').files[0]; if(f){ let r=new FileReader(); r.onload=()=>{ DB.chat.push({user:current,name:DB.users[current].name,text:txt,media:r.result,type:f.type}); save(); render(); }; r.readAsDataURL(f); } else if(txt){ DB.chat.push({user:current,name:DB.users[current].name,text:txt}); save(); render(); } document.getElementById('chatText').value=''; }
+function toggleChat(){ DB.chatLocked=!DB.chatLocked; save(); render(); }
+function sendDM(){ let txt=document.getElementById('dmText').value; if(!txt) return; DB.dms.push({from:current,name:DB.users[current].name,text:txt,to:'host'}); save(); document.getElementById('dmText').value=''; render(); }
 function render(){
- let u=users[current];
- document.getElementById('welcome').innerText='اهلا '+u.name + (current==='host'?' 👑 هـوست':'');
- document.getElementById('points').innerText=u.points;
- document.getElementById('streak').innerText=u.streak;
- document.getElementById('today').innerText=u.todayMin;
- document.getElementById('hostPanel').style.display = current==='host' ? 'block':'none';
- let chHtml='';
- challenges.forEach(c=>{
-  chHtml+=`<div style="border:1px solid #334155;padding:10px;border-radius:10px;margin:5px"><b>${c.title}</b><br>المشاركين: ${c.joined.length} | خلصوه: ${c.done.length}<br>`;
-  if(!c.joined.includes(current)) chHtml+=`<button onclick="joinCh(${c.id})">Join</button>`;
-  else chHtml+=`انت مشارك ✅ `;
-  if(current==='host'){ c.joined.forEach(uid=>{ if(!c.done.includes(uid)) chHtml+=`<br><button class="host" onclick="approveCh(${c.id},'${uid}')">خلص ✅ ${users[uid].name} +400</button>` }) }
-  chHtml+='</div>';
- });
- document.getElementById('challenges').innerHTML=chHtml||'مفيش تحديات لسه';
- let sorted=Object.keys(users).sort((a,b)=>users[b].points-users[a].points);
- document.getElementById('board').innerHTML=sorted.map((id,i)=>`${i+1}. ${users[id].name} - ${users[id].points} نقطة - 🔥${users[id].streak}`).join('<br>');
- if(timerInt) clearInterval(timerInt);
- timerInt=setInterval(()=>{
-   if(users[current] && users[current].startTime){
-     let s=Math.floor((Date.now()-users[current].startTime)/1000);
-     let h=String(Math.floor(s/3600)).padStart(2,'0'), m=String(Math.floor(s%3600/60)).padStart(2,'0'), sec=String(s%60).padStart(2,'0');
-     document.getElementById('timer').innerText=`${h}:${m}:${sec}`;
-   }
- },1000);
+ if(!current || !DB.users[current]) return;
+ let u=DB.users[current]; applyLang();
+ let today=new Date().toDateString(); let todayMin=u.history[today]||0;
+ document.getElementById('tStreak').innerText=u.streak; document.getElementById('tToday').innerText=todayMin; document.getElementById('tPoints').innerText=u.points;
+ document.getElementById('hostPanel').style.display = current==='host'?'block':'none';
+ document.getElementById('hostChatCtrl').style.display = current==='host'?'block':'none';
+ // ليدر بورد
+ let sorted=Object.keys(DB.users).sort((a,b)=>DB.users[b].points-DB.users[a].points);
+ document.getElementById('board').innerHTML=sorted.map((id,i)=>`${i+1}. ${DB.users[id].name} - ${DB.users[id].points} نقطة - 🔥${DB.users[id].streak}`).join('<br>');
+ // تحديات
+ let chHtml=''; DB.chals.forEach(c=>{ chHtml+=`<div style="border:1px solid #334155;padding:10px;border-radius:10px;margin:5px"><b>${c.title}</b><br>مشاركين: ${c.joined.length} | خلصوا: ${c.done.length}<br>`; if(!c.joined.includes(current)) chHtml+=`<button onclick="joinCh(${c.id})">Join</button>`; else chHtml+='مشارك ✅ '; if(current==='host') c.joined.forEach(uid=>{ if(!c.done.includes(uid)) chHtml+=`<br><button class="hostBtn" onclick="approveCh(${c.id},'${uid}')">خلص ✅ ${DB.users[uid].name} +400</button>` }); chHtml+='</div>'; });
+ document.getElementById('challenges').innerHTML=chHtml||'مفيش تحديات';
+ // داش بورد - شهر وسنة
+ let now=new Date(); let mKey=now.getFullYear()+'-'+now.getMonth(); let yKey=now.getFullYear();
+ let mMin=0,yMin=0,total=0; Object.keys(u.history).forEach(d=>{ let dt=new Date(d); let mins=u.history[d]; total+=mins; if(dt.getFullYear()===now.getFullYear() && dt.getMonth()===now.getMonth()) mMin+=mins; if(dt.getFullYear()===now.getFullYear()) yMin+=mins; });
+ document.getElementById('monthH').innerText=(mMin/60).toFixed(1); document.getElementById('yearH').innerText=(yMin/60).toFixed(1); document.getElementById('totalH').innerText=(total/60).toFixed(1);
+ let chart=''; let list=''; for(let i=29;i>=0;i--){ let d=new Date(); d.setDate(d.getDate()-i); let ds=d.toDateString(); let mins=u.history[ds]||0; chart+=`<div style="height:${Math.max(5,mins/2)}px" title="${ds} ${mins}د">${mins>0?Math.round(mins/60*10)/10:''}</div>`; if(mins>0) list+=`${ds}: ${mins} دقيقة<br>`; }
+ document.getElementById('chart').innerHTML=chart; document.getElementById('dashList').innerHTML=list||'لسه مذاكرتش';
+ // شات
+ document.getElementById('chatBox').innerHTML = DB.chat.map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text||''} ${m.media ? (m.type.startsWith('video')?`<video src="${m.media}" controls></video>`:`<img src="${m.media}">`) : ''}</div>`).join('') + (DB.chatLocked?'<p style="color:#f59e0b">🔒 الشات مقفول من الهوست</p>':'');
+ document.getElementById('dmBox').innerHTML = DB.dms.filter(m=>m.from===current || current==='host').map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text}</div>`).join('')||'مفيش رسايل';
+ // تايمر
+ setInterval(()=>{ if(DB.users[current] && DB.users[current].startTime){ let s=Math.floor((Date.now()-DB.users[current].startTime)/1000); let h=String(Math.floor(s/3600)).padStart(2,'0'), mi=String(Math.floor(s%3600/60)).padStart(2,'0'), sec=String(s%60).padStart(2,'0'); document.getElementById('timer').innerText=`${h}:${mi}:${sec}`; } },1000);
 }
-function logout(){ location.reload(); }
+// افتح تلقائي لو مسجل قبل كده
+window.onload=()=>{ applyLang(); if(current && DB.users[current]){ document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; render(); } };
+// PWA اوفلاين - سجل سيرفس ووركر بسيط
+if('serviceWorker' in navigator){ let sw=`self.addEventListener('fetch',e=>{e.respondWith(caches.open('swm').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(res=>{c.put(e.request,res.clone());return res}))))})`; let blob=new Blob([sw],{type:'text/javascript'}); navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{}); }
 </script></body></html>
