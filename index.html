@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study With Me</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:white;text-align:center;padding:20px}
+.card{background:#1e293b;padding:15px;border-radius:15px;margin:10px auto;max-width:400px}
+input,button{padding:10px;margin:5px;border-radius:10px;border:none;width:90%}
+button{background:#22c55e;font-weight:bold;cursor:pointer}
+.stop{font-size:40px;margin:10px}
+.host{background:#f59e0b}
+</style></head>
+<body>
+<h1>🔥 Study With Me</h1>
+<div id="login" class="card">
+<h3>دخول</h3>
+<input id="uid" placeholder="ID بتاعك - مثلا ahmed1">
+<input id="pass" type="password" placeholder="Password">
+<input id="name" placeholder="اسمك">
+<button onclick="login()">دخول / تسجيل</button>
+<p style="font-size:12px">أول واحد يسجل بـ ID: host هيبقى هو الهوست</p>
+</div>
+<div id="app" style="display:none">
+<div class="card"><h2 id="welcome"></h2>
+<p>🔥 ستريك: <b id="streak">0</b> يوم | ⭐ نقاطك: <b id="points">0</b></p>
+<p>ذاكرت النهاردة: <b id="today">0</b> دقيقة</p></div>
+<div class="card"><h3>⏱️ ستوب واتش</h3>
+<div class="stop" id="timer">00:00:00</div>
+<button onclick="startTimer()">ابدأ مذاكرة</button>
+<button onclick="stopTimer()" style="background:#ef4444">وقف واحفظ</button>
+<p style="font-size:12px">لو خرجت من الأبب ورجعت هتلاقيه لسه شغال</p></div>
+<div class="card"><h3>🎯 التحديات</h3><div id="challenges"></div>
+<div id="hostPanel" style="display:none">
+<input id="chTitle" placeholder="اسم التحدي - مثلا 3 ساعات EST">
+<button class="host" onclick="addChallenge()">+ ضيف تحدي</button></div></div>
+<div class="card"><h3>🏆 الليدر بورد</h3><div id="board"></div></div>
+<button onclick="logout()">خروج</button>
+</div>
+<script>
+let users = JSON.parse(localStorage.getItem('users')||'{}');
+let challenges = JSON.parse(localStorage.getItem('chals')||'[]');
+let current=null, timerInt=null;
+function save(){localStorage.setItem('users',JSON.stringify(users));localStorage.setItem('chals',JSON.stringify(challenges));}
+function login(){
+ let id=document.getElementById('uid').value.trim(), pw=document.getElementById('pass').value, nm=document.getElementById('name').value.trim()||id;
+ if(!id||!pw) return alert('اكتب ID و Password');
+ if(users[id]){ if(users[id].pass!==pw) return alert('الباسورد غلط'); }
+ else{ users[id]={pass:pw,name:nm,points:0,streak:0,lastActive:Date.now(),totalMin:0, todayMin:0, todayDate:new Date().toDateString()}; save(); }
+ current=id; checkStreak(); document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; render();
+}
+function checkStreak(){
+ let u=users[current]; let diff=(Date.now()-u.lastActive)/(1000*60*60*24);
+ if(diff>=7){ u.streak=0; alert('عدى اسبوع مدخلتش! الستريك بتاعك ضاع 😢'); }
+ let today=new Date().toDateString();
+ if(u.lastLoginDate!==today){ if(diff<2) u.streak++; u.lastLoginDate=today; }
+ u.lastActive=Date.now(); save();
+}
+function startTimer(){
+ let u=users[current]; if(u.startTime) return alert('التايمر شغال اصلا');
+ u.startTime=Date.now(); save(); render();
+}
+function stopTimer(){
+ let u=users[current]; if(!u.startTime) return alert('شغل التايمر الاول');
+ let mins=Math.floor((Date.now()-u.startTime)/60000); if(mins<1) mins=1;
+ let pts=Math.floor(mins*100/60);
+ u.points+=pts; u.totalMin+=mins; u.todayMin+=mins; u.startTime=null; u.lastActive=Date.now(); save();
+ alert('عاش! ذاكرت '+mins+' دقيقة وخدت '+pts+' نقطة');
+ render();
+}
+function addChallenge(){
+ if(current!=='host') return;
+ let t=document.getElementById('chTitle').value; if(!t) return;
+ challenges.push({id:Date.now(),title:t,joined:[],done:[]}); save(); render();
+}
+function joinCh(id){ let c=challenges.find(x=>x.id===id); if(!c.joined.includes(current)) c.joined.push(current); save(); render(); }
+function approveCh(chId,userId){
+ if(current!=='host') return;
+ let c=challenges.find(x=>x.id===chId); if(!c.done.includes(userId)){ c.done.push(userId); users[userId].points+=400; save(); alert('تم! +400 نقطة لـ '+users[userId].name); render(); }
+}
+function render(){
+ let u=users[current];
+ document.getElementById('welcome').innerText='اهلا '+u.name + (current==='host'?' 👑 هـوست':'');
+ document.getElementById('points').innerText=u.points;
+ document.getElementById('streak').innerText=u.streak;
+ document.getElementById('today').innerText=u.todayMin;
+ document.getElementById('hostPanel').style.display = current==='host' ? 'block':'none';
+ let chHtml='';
+ challenges.forEach(c=>{
+  chHtml+=`<div style="border:1px solid #334155;padding:10px;border-radius:10px;margin:5px"><b>${c.title}</b><br>المشاركين: ${c.joined.length} | خلصوه: ${c.done.length}<br>`;
+  if(!c.joined.includes(current)) chHtml+=`<button onclick="joinCh(${c.id})">Join</button>`;
+  else chHtml+=`انت مشارك ✅ `;
+  if(current==='host'){ c.joined.forEach(uid=>{ if(!c.done.includes(uid)) chHtml+=`<br><button class="host" onclick="approveCh(${c.id},'${uid}')">خلص ✅ ${users[uid].name} +400</button>` }) }
+  chHtml+='</div>';
+ });
+ document.getElementById('challenges').innerHTML=chHtml||'مفيش تحديات لسه';
+ let sorted=Object.keys(users).sort((a,b)=>users[b].points-users[a].points);
+ document.getElementById('board').innerHTML=sorted.map((id,i)=>`${i+1}. ${users[id].name} - ${users[id].points} نقطة - 🔥${users[id].streak}`).join('<br>');
+ if(timerInt) clearInterval(timerInt);
+ timerInt=setInterval(()=>{
+   if(users[current] && users[current].startTime){
+     let s=Math.floor((Date.now()-users[current].startTime)/1000);
+     let h=String(Math.floor(s/3600)).padStart(2,'0'), m=String(Math.floor(s%3600/60)).padStart(2,'0'), sec=String(s%60).padStart(2,'0');
+     document.getElementById('timer').innerText=`${h}:${m}:${sec}`;
+   }
+ },1000);
+}
+function logout(){ location.reload(); }
+</script></body></html>
