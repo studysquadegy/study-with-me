@@ -2,78 +2,99 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study With Me - 3D FINAL</title>
+<title>Study With Me - Hamburger</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
-:root{--bg1:#0f172a;--bg2:#020617;--card:rgba(30,41,59,.9);--text:#fff;--muted:#94a3b8;--border:rgba(255,255,255,.1);--input:#0f172a;--msg:#334155;--topbar:rgba(2,6,23,.85)}
-body[data-theme="light"]{--bg1:#eef2f7;--bg2:#ffffff;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:rgba(0,0,0,.08);--input:#f1f5f9;--msg:#f1f5f9;--topbar:rgba(255,255,255,.9)}
+:root{--bg1:#0f172a;--bg2:#020617;--card:#1e293b;--text:#fff;--muted:#94a3b8;--border:rgba(255,255,255,.1);--input:#0f172a;--msg:#334155;--topbar:#020617}
+body[data-theme="light"]{--bg1:#eef2f7;--bg2:#ffffff;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:rgba(0,0,0,.08);--input:#f1f5f9;--msg:#f1f5f9;--topbar:#ffffff}
 *{box-sizing:border-box;font-family:'Cairo',sans-serif}
-body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--text);display:flex;min-height:100vh;transition:.3s;perspective:1200px}
-/* ===== 3D SIDEBAR ===== */
-.sidebar{width:265px;background:var(--card);min-height:100vh;padding:20px 16px;position:fixed;right:0;top:0;z-index:20;border-left:1px solid var(--border);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.4), inset -1px 0 0 rgba(255,255,255,.05);transform:translateZ(0)}
-.sidebar .logo{display:flex;align-items:center;gap:10px;padding:12px 10px 18px;border-bottom:1px solid var(--border);margin-bottom:14px}
-.sidebar .logo .avatar{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#22c55e,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 10px 20px rgba(34,197,94,.4), inset 0 2px 0 rgba(255,255,255,.4);transform:rotate(-3deg)}
-.sidebar .logo b{font-size:18px}.sidebar .logo span{font-size:12px;color:var(--muted)}
-.sidebar button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin:5px 0;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.08));color:var(--text);border:1px solid var(--border);border-radius:16px;text-align:right;cursor:pointer;font-size:15px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.15);transition:.15s;transform:translateZ(0)}
-.sidebar button:hover{transform:translateY(-2px) translateZ(10px);box-shadow:0 6px 0 rgba(0,0,0,.25), 0 12px 20px rgba(0,0,0,.25)}
-.sidebar button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
-.sidebar button.active{background:linear-gradient(135deg,#22c55e,#16a34a);color:#000;border-color:#22c55e;box-shadow:0 6px 0 #14532d, 0 14px 24px rgba(34,197,94,.4);transform:translateY(-2px)}
-.sidebar button .icon{font-size:20px;width:28px;text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
-.theme-row{display:flex;gap:8px;margin:10px 0}
-.theme-row button{justify-content:center;font-size:13px}
-.main{margin-right:265px;flex:1;padding:15px;padding-top:78px;width:100%}
-.topbar{position:fixed;top:0;right:265px;left:0;background:var(--topbar);backdrop-filter:blur(12px);padding:12px 16px;display:flex;gap:8px;justify-content:center;font-size:12px;z-index:10;border-bottom:1px solid var(--border);flex-wrap:wrap}
-.topbar span{background:var(--msg);padding:7px 12px;border-radius:999px;display:flex;gap:5px;align-items:center;box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.topbar b{color:#f59e0b}
-.card{background:var(--card);border:1px solid var(--border);padding:18px;border-radius:22px;margin:12px 0;max-width:680px;box-shadow:0 10px 0 rgba(0,0,0,.12), 0 20px 40px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.15);transition:.2s;transform-style:preserve-3d}
-.card:hover{transform:translateY(-3px) rotateX(1deg);box-shadow:0 14px 0 rgba(0,0,0,.12), 0 28px 50px rgba(0,0,0,.3)}
-input,select{padding:12px;margin:6px 0;border-radius:12px;border:1px solid var(--border);background:var(--input);color:var(--text);width:100%;outline:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.15)}
-button{cursor:pointer;background:linear-gradient(180deg,#22c55e,#16a34a);font-weight:800;color:#000;padding:12px;border-radius:14px;border:none;box-shadow:0 5px 0 #14532d, 0 10px 20px rgba(34,197,94,.3);transition:.15s}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #14532d}
-.page{display:none}.page.active{display:block;animation:pop .35s}
-@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
-.stop{font-size:56px;text-align:center;font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.2)}
-.bar{display:flex;gap:3px;height:90px;align-items:end;overflow-x:auto}.bar div{background:linear-gradient(180deg,#22c55e,#16a34a);width:18px;min-height:5px;border-radius:6px 6px 0 0;box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.msg{background:var(--msg);padding:8px;border-radius:12px;margin:5px 0;box-shadow:0 3px 0 rgba(0,0,0,.1)}.msg img,.msg video{max-width:100%;border-radius:10px}
-.hostBtn{background:linear-gradient(180deg,#f59e0b,#d97706)!important;box-shadow:0 5px 0 #78350f!important;color:#fff!important}
-.league{padding:12px;border-radius:16px;text-align:center;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,.2)}
-.trackBtn{padding:10px;border-radius:12px;background:var(--msg)!important;color:var(--text)!important;border:1px solid var(--border)!important;box-shadow:0 4px 0 rgba(0,0,0,.2)!important;cursor:pointer;font-weight:700}
-.trackBtn.active{background:#22c55e!important;color:#000!important;box-shadow:0 4px 0 #14532d!important}
-.gradeBtn{padding:9px 12px;border-radius:999px;background:var(--msg)!important;color:var(--text)!important;border:1px solid var(--border)!important;box-shadow:0 3px 0 rgba(0,0,0,.2)!important;cursor:pointer;font-weight:700}
+body{margin:0;background:var(--bg1);color:var(--text);min-height:100vh;transition:.3s}
+/* ===== الهيدر فوق - صغير ===== */
+.header{position:sticky;top:0;z-index:40;background:var(--topbar);border-bottom:1px solid var(--border);padding:8px 10px;display:flex;align-items:center;gap:8px}
+.burger{width:40px;height:40px;font-size:20px;background:var(--msg);color:var(--text);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0}
+.logo-top{font-weight:900;font-size:15px;white-space:nowrap}
+.logo-top span{font-size:11px;color:var(--muted);display:block;font-weight:400;line-height:1}
+/* الستريك والحاجات - صغيرة */
+.mini-stats{display:flex;gap:5px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.mini-stats span{background:var(--msg);padding:4px 7px;border-radius:999px;font-size:11px;display:flex;gap:3px;align-items:center;white-space:nowrap;line-height:1.2}
+.mini-stats b{color:#f59e0b;font-size:11px}
+.mini-stats button{padding:3px 7px;font-size:11px;border-radius:999px;background:var(--msg);color:var(--text);border:none}
+/* ===== القايمة الجانبية - بتطلع بالهمبرجر ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:45;display:none}
+.overlay.open{display:block}
+.sidebar{width:280px;max-width:85vw;background:var(--card);height:100dvh;padding:16px 14px;position:fixed;right:0;top:0;z-index:50;border-left:1px solid var(--border);display:flex;flex-direction:column;transform:translateX(110%);transition:transform .28s ease;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
+.sidebar.open{transform:translateX(0)}
+.sidebar .close{position:absolute;left:12px;top:12px;width:32px;height:32px;background:var(--msg);color:var(--text);border:none;border-radius:50%;font-size:16px;padding:0;cursor:pointer}
+.sidebar .logo{display:flex;align-items:center;gap:10px;padding:8px 6px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.sidebar .logo .avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sidebar .logo b{font-size:17px;line-height:1.2}.sidebar .logo span{font-size:11px;color:var(--muted)}
+.sidebar button.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin:4px 0;background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--border);border-radius:14px;text-align:right;cursor:pointer;font-size:15px;font-weight:700}
+.sidebar button.menu-item.active{background:#22c55e;color:#000}
+.sidebar button.menu-item .icon{font-size:20px;width:26px;text-align:center}
+.theme-row{display:flex;gap:8px;margin:8px 0}.theme-row button{flex:1;justify-content:center;font-size:12px;padding:9px;border-radius:12px;border:1px solid var(--border);cursor:pointer}
+.main{padding:12px 12px 20px;width:100%;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--border);padding:16px;border-radius:18px;margin:10px 0;width:100%}
+input,select{padding:12px;margin:6px 0;border-radius:12px;border:1px solid var(--border);background:var(--input);color:var(--text);width:100%;outline:none;font-size:15px}
+button{cursor:pointer;background:#22c55e;font-weight:800;color:#000;padding:12px;border-radius:12px;border:none;font-size:15px}
+.timer-btns{display:flex;gap:8px;margin-top:10px;flex-direction:column}
+.timer-btns button{width:100%;padding:13px;font-size:15px}
+.page{display:none}.page.active{display:block}
+.stop{font-size:52px;text-align:center;font-weight:900;line-height:1.1;margin:14px 0}
+.bar{display:flex;gap:3px;height:90px;align-items:end;overflow-x:auto}.bar div{background:#22c55e;width:18px;min-height:5px;border-radius:4px 4px 0 0}
+.msg{background:var(--msg);padding:8px;border-radius:10px;margin:5px 0}.msg img,.msg video{max-width:100%;border-radius:10px}
+.hostBtn{background:#f59e0b!important;color:#fff!important}
+.league{padding:12px;border-radius:14px;text-align:center;font-weight:bold}
+.trackBtn{padding:10px;border-radius:12px;background:var(--msg)!important;color:var(--text)!important;border:1px solid var(--border)!important;cursor:pointer;font-weight:700}
+.trackBtn.active{background:#22c55e!important;color:#000!important}
+.gradeBtn{padding:9px 12px;border-radius:999px;background:var(--msg)!important;color:var(--text)!important;border:1px solid var(--border)!important;cursor:pointer;font-weight:700}
 .gradeBtn.active{background:#0ea5e9!important;color:#fff!important}
-@media(max-width:750px){.sidebar{width:100%;min-height:auto;flex-direction:row;overflow-x:auto;position:fixed;bottom:0;top:auto;right:0;left:0;padding:8px;border-left:none;border-top:1px solid var(--border)}.sidebar .logo,.theme-row{display:none}.sidebar button{flex-direction:column;gap:2px;font-size:11px;padding:8px 6px;min-width:68px;text-align:center}.sidebar button .icon{font-size:20px;width:auto}.main{margin-right:0;padding-bottom:90px}.topbar{right:0}.card:hover{transform:none}}
+@media(min-width:751px){.timer-btns{flex-direction:row}.timer-btns button{flex:1}}
 </style></head>
 <body data-theme="dark">
-<div class="sidebar">
-<div class="logo"><div class="avatar">📚</div><div><b>Study With Me</b><br><span id="logoTrack">American • G10</span></div></div>
-<div class="theme-row"><button onclick="setTheme('dark')" id="btnDark" style="background:#0f172a;color:#fff">🌙 Dark</button><button onclick="setTheme('light')" id="btnLight" style="background:#fff;color:#000">☀️ Light</button></div>
-<button onclick="show('timer')" class="active" data-page="timer"><span class="icon">⏱️</span>ستوب واتش</button>
-<button onclick="show('board')" data-page="board"><span class="icon">🏆</span>ليدر بورد - مجموعتك بس</button>
-<button onclick="show('chals')" data-page="chals"><span class="icon">🎯</span>التحديات - مجموعتك بس</button>
-<button onclick="show('dash')" data-page="dash"><span class="icon">📊</span>داش بورد</button>
-<button onclick="show('chat')" data-page="chat"><span class="icon">💬</span>شات مجموعتك بس</button>
-<button onclick="show('dm')" data-page="dm"><span class="icon">📩</span>كلم الهوست</button>
-<button onclick="show('exam')" data-page="exam"><span class="icon">📅</span>عدّاد الامتحان</button>
-<button onclick="toggleLang()"><span class="icon">🌐</span>عربي / English</button>
-<button onclick="logout()" style="background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 5px 0 #7f1d1d"><span class="icon">🚪</span>خروج</button>
+<!-- الهيدر -->
+<div class="header">
+<button class="burger" onclick="toggleMenu()">☰</button>
+<div class="logo-top">Study With Me<span id="logoTrack">American • G10</span></div>
+<div class="mini-stats">
+<span>🔥 <b id="tStreak">0</b> 🧊 <span id="tFreeze">1</span></span>
+<span>⏱️ <b id="tToday">0</b></span>
+<span>⭐ <b id="tPoints">0</b></span>
+<span>🌳 <b id="tTrees">0</b></span>
+<span><button onclick="toggleTheme()">🌙 / ☀️</button></span>
 </div>
-<div class="topbar"><span>🎓 <b id="tTrack">American</b> • <b id="tGrade">G10</b></span><span>🔥 ستريك: <b id="tStreak">0</b> 🧊 <span id="tFreeze">1</span></span><span>⏱️ النهاردة: <b id="tToday">0</b> د</span><span>⭐ نقط: <b id="tPoints">0</b></span><span>🌳 شجر: <b id="tTrees">0</b></span><span><button onclick="toggleTheme()" style="padding:4px 10px;font-size:12px;box-shadow:none">🌙 / ☀️</button></span></div>
+</div>
+<!-- القايمة -->
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="sidebar" id="side">
+<button class="close" onclick="toggleMenu()">✕</button>
+<div class="logo"><div class="avatar">📚</div><div><b>Study With Me</b><br><span id="logoTrack2">American • G10</span></div></div>
+<div class="theme-row"><button onclick="setTheme('dark')" style="background:#0f172a;color:#fff">🌙 Dark</button><button onclick="setTheme('light')" style="background:#fff;color:#000">☀️ Light</button></div>
+<button class="menu-item active" data-page="timer" onclick="go('timer')"><span class="icon">⏱️</span>ستوب واتش</button>
+<button class="menu-item" data-page="board" onclick="go('board')"><span class="icon">🏆</span>ليدر بورد</button>
+<button class="menu-item" data-page="chals" onclick="go('chals')"><span class="icon">🎯</span>التحديات</button>
+<button class="menu-item" data-page="dash" onclick="go('dash')"><span class="icon">📊</span>داش بورد</button>
+<button class="menu-item" data-page="chat" onclick="go('chat')"><span class="icon">💬</span>الشات</button>
+<button class="menu-item" data-page="dm" onclick="go('dm')"><span class="icon">📩</span>كلم الهوست</button>
+<button class="menu-item" data-page="exam" onclick="go('exam')"><span class="icon">📅</span>عدّاد الامتحان</button>
+<button class="menu-item" onclick="toggleLang()"><span class="icon">🌐</span>عربي / English</button>
+<button class="menu-item" onclick="logout()" style="background:#ef4444;color:#fff"><span class="icon">🚪</span>خروج</button>
+<p style="font-size:11px;color:var(--muted);text-align:center;margin-top:auto">مجموعتك بس • مش بتختلط بحد تاني</p>
+</div>
 <div class="main">
 <div id="login" class="card"><h3>دخول - اختار نظامك وسنتك</h3>
 <p style="font-weight:700">1- نظامك:</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="trackBtn active" id="tr-American" onclick="setTrack('American')">🇺🇸 أميريكان</button><button type="button" class="trackBtn" id="tr-Baccalaureate" onclick="setTrack('Baccalaureate')">🎓 بكالوريا</button><button type="button" class="trackBtn" id="tr-Thanawy" onclick="setTrack('Thanawy')">📚 ثانوي عام</button></div>
 <p style="font-weight:700">2- سنتك:</p><div id="gradeBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
 <p style="font-weight:700" id="pathLabel">3- المسار / الشعبة:</p><div id="pathBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-<input id="uid" placeholder="ID"><input id="pass" type="password" placeholder="Password"><input id="name" placeholder="اسمك"><button onclick="login()">دخول</button>
-<p style="font-size:12px">الثيم: <button onclick="toggleTheme()" style="padding:6px 10px">🌙 Dark / ☀️ Light</button></p></div>
+<input id="uid" placeholder="ID"><input id="pass" type="password" placeholder="Password"><input id="name" placeholder="اسمك"><button onclick="login()" style="width:100%">دخول</button></div>
 <div id="app" style="display:none">
-<div id="p-timer" class="page active"><div class="card"><h3>🌱 ازرع شجرتك</h3><p><b id="myTrackLabel">American G10</b></p><p>اختار المادة:</p><select id="subject"></select><select id="mode"><option value="25">Pomodoro 25 / 5</option><option value="50">Deep 50 / 10</option><option value="0">Stopwatch مفتوح</option></select><label><input type="checkbox" id="soundOn" style="width:auto"> 🔊 صوت تركيز</label><div class="stop" id="timer">25:00</div><div id="treeState" style="text-align:center;font-size:44px">🌱</div><p id="treeMsg" style="text-align:center;font-size:12px">ابدأ ومتخرجش عشان الشجرة تكبر</p><button onclick="startTimer()">🌱 ابدأ وازرع</button><button onclick="stopTimer()" style="background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 5px 0 #7f1d1d;color:#fff">وقف واحفظ</button><button onclick="giveUp()" style="background:linear-gradient(180deg,#64748b,#475569);box-shadow:0 5px 0 #1e293b;color:#fff">استسلم 💀</button><h4>🌳 غابتي:</h4><div id="forest"></div></div></div>
+<div id="p-timer" class="page active"><div class="card"><h3>🌱 ازرع شجرتك</h3><p><b id="myTrackLabel">American G10</b></p><p>اختار المادة:</p><select id="subject"></select><select id="mode"><option value="25">Pomodoro 25 / 5</option><option value="50">Deep 50 / 10</option><option value="0">Stopwatch مفتوح</option></select><label><input type="checkbox" id="soundOn" style="width:auto"> 🔊 صوت تركيز</label><div class="stop" id="timer">25:00</div><div id="treeState" style="text-align:center;font-size:48px">🌱</div><p id="treeMsg" style="text-align:center;font-size:13px">ابدأ ومتخرجش عشان الشجرة تكبر</p><div class="timer-btns"><button onclick="startTimer()">🌱 ابدأ وازرع</button><button onclick="stopTimer()" style="background:#ef4444;color:#fff">وقف واحفظ</button><button onclick="giveUp()" style="background:#64748b;color:#fff">استسلم 💀</button></div><h4>🌳 غابتي:</h4><div id="forest"></div></div></div>
 <div id="p-board" class="page"><div class="card"><h3>🏆 ليدر بورد - <span id="boardTitle"></span></h3><p style="font-size:12px;color:var(--muted)">بتشوف اللي في نفس نظامك وسنتك ومسارك بس</p><div id="leagueBox"></div><div id="board"></div></div></div>
-<div id="p-chals" class="page"><div class="card"><h3>🎯 التحديات - مجموعتك بس</h3><div id="challenges"></div><div id="hostPanel" style="display:none"><input id="chTitle" placeholder="اسم التحدي"><button class="hostBtn" onclick="addChallenge()">+ ضيف تحدي لمجموعتك</button></div></div></div>
+<div id="p-chals" class="page"><div class="card"><h3>🎯 التحديات - مجموعتك بس</h3><div id="challenges"></div><div id="hostPanel" style="display:none"><input id="chTitle" placeholder="اسم التحدي"><button class="hostBtn" onclick="addChallenge()" style="width:100%">+ ضيف تحدي لمجموعتك</button></div></div></div>
 <div id="p-dash" class="page"><div class="card"><h3>📊 داش بورد</h3><p>نظامك: <b id="dashTrack"></b></p><p>الشهر: <b id="monthH">0</b> س | السنة: <b id="yearH">0</b> س | الكلي: <b id="totalH">0</b> س</p><h4>حسب المادة:</h4><div id="bySubject"></div><h4>آخر 30 يوم:</h4><div class="bar" id="chart"></div></div></div>
-<div id="p-chat" class="page"><div class="card"><h3>💬 شات - <span id="chatTitle"></span></h3><p style="font-size:12px;color:var(--muted)">بتكلم اللي في نفس سنتك ومسارك بس</p><div id="chatBox"></div><input id="chatText" placeholder="اكتب..."><input type="file" id="chatFile" accept="image/*,video/*"><button onclick="sendChat()">ابعت</button><div id="hostChatCtrl" style="display:none"><button class="hostBtn" onclick="toggleChat()">قفل / فتح الشات</button></div></div></div>
-<div id="p-dm" class="page"><div class="card"><h3>📩 كلم الهوست</h3><div id="dmBox"></div><input id="dmText" placeholder="اسأل الهوست..."><button onclick="sendDM()">ابعت للهوست</button></div></div>
-<div id="p-exam" class="page"><div class="card"><h3>📅 عدّاد الامتحان</h3><p id="examHint"></p><input type="date" id="examDate"><input type="number" id="examGoal" placeholder="هدفك كام ساعة؟"><button onclick="saveExam()">حفظ</button><div id="examInfo"></div></div></div>
+<div id="p-chat" class="page"><div class="card"><h3>💬 شات - <span id="chatTitle"></span></h3><p style="font-size:12px;color:var(--muted)">بتكلم اللي في نفس سنتك ومسارك بس</p><div id="chatBox"></div><input id="chatText" placeholder="اكتب..."><input type="file" id="chatFile" accept="image/*,video/*"><button onclick="sendChat()" style="width:100%">ابعت</button><div id="hostChatCtrl" style="display:none"><button class="hostBtn" onclick="toggleChat()" style="width:100%">قفل / فتح الشات</button></div></div></div>
+<div id="p-dm" class="page"><div class="card"><h3>📩 كلم الهوست</h3><div id="dmBox"></div><input id="dmText" placeholder="اسأل الهوست..."><button onclick="sendDM()" style="width:100%">ابعت للهوست</button></div></div>
+<div id="p-exam" class="page"><div class="card"><h3>📅 عدّاد الامتحان</h3><p id="examHint"></p><input type="date" id="examDate"><input type="number" id="examGoal" placeholder="هدفك كام ساعة؟"><button onclick="saveExam()" style="width:100%">حفظ</button><div id="examInfo"></div></div></div>
 </div></div>
 <script>
 const KEY='swm_v3';
@@ -113,19 +134,20 @@ function getSubjects(track,grade,path){
 }
 const TRACK_LABEL={American:'🇺🇸 American',Baccalaureate:'🎓 Baccalaureate',Thanawy:'📚 Thanawy'};
 function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
-// ===== THEME 3D Dark / Light =====
 function setTheme(t){DB.theme=t;save();document.body.dataset.theme=t;}
 function toggleTheme(){setTheme(document.body.dataset.theme==='dark'?'light':'dark');}
 document.body.dataset.theme=DB.theme||'dark';
+function toggleMenu(){document.getElementById('side').classList.toggle('open');document.getElementById('overlay').classList.toggle('open');}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p-'+id).classList.add('active');document.querySelectorAll('.sidebar button.menu-item').forEach(b=>b.classList.toggle('active',b.dataset.page===id));toggleMenu();}
+function show(id){go(id);}
 function renderGradePathBtns(){document.getElementById('gradeBtns').innerHTML=GRADES[selectedTrack].map(g=>`<button type="button" class="gradeBtn ${selectedGrade===g?'active':''}" onclick="setGrade('${g}')">${GRADE_LABEL[g]}</button>`).join('');let paths=PATHS[selectedTrack][selectedGrade]||['General'];document.getElementById('pathBtns').innerHTML=paths.map(p=>`<button type="button" class="gradeBtn ${selectedPath===p?'active':''}" onclick="setPath('${p}')">${p}</button>`).join('');}
 function setTrack(t){selectedTrack=t;selectedGrade=GRADES[t][0];selectedPath=PATHS[t][selectedGrade][0];document.querySelectorAll('.trackBtn').forEach(b=>b.classList.remove('active'));document.getElementById('tr-'+t).classList.add('active');renderGradePathBtns();}
 function setGrade(g){selectedGrade=g;selectedPath=PATHS[selectedTrack][g][0];renderGradePathBtns();}
 function setPath(p){selectedPath=p;renderGradePathBtns();}
 renderGradePathBtns();
-function updateSubjects(){let u=DB.users[current];let list=getSubjects(u.track||'American',u.grade||'G10',u.path||'General');document.getElementById('subject').innerHTML=list.map(s=>`<option>${s}</option>`).join('');let label=`${TRACK_LABEL[u.track]} - ${GRADE_LABEL[u.grade]}${u.path&&u.path!=='General'&&u.path!=='عام'?' - '+u.path:''}`;document.getElementById('myTrackLabel').innerText=label;document.getElementById('dashTrack').innerText=label;document.getElementById('examHint').innerText='نظامك: '+label;document.getElementById('boardTitle').innerText=label;document.getElementById('chatTitle').innerText=label;document.getElementById('logoTrack').innerText=label;}
+function updateSubjects(){let u=DB.users[current];let list=getSubjects(u.track||'American',u.grade||'G10',u.path||'General');document.getElementById('subject').innerHTML=list.map(s=>`<option>${s}</option>`).join('');let label=`${TRACK_LABEL[u.track]} - ${GRADE_LABEL[u.grade]}${u.path&&u.path!=='General'&&u.path!=='عام'?' - '+u.path:''}`;document.getElementById('myTrackLabel').innerText=label;document.getElementById('dashTrack').innerText=label;document.getElementById('examHint').innerText='نظامك: '+label;document.getElementById('boardTitle').innerText=label;document.getElementById('chatTitle').innerText=label;document.getElementById('logoTrack').innerText=label;document.getElementById('logoTrack2').innerText=label;}
 function applyLang(){document.documentElement.dir=DB.lang==='en'?'ltr':'rtl';}
 function toggleLang(){DB.lang=DB.lang==='ar'?'en':'ar';save();render();}
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p-'+id).classList.add('active');document.querySelectorAll('.sidebar button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
 function login(){
   let id=document.getElementById('uid').value.trim(), pw=document.getElementById('pass').value, nm=document.getElementById('name').value.trim()||id;
   if(!id||!pw) return alert('اكتب ID و Password');
@@ -151,6 +173,6 @@ function sendChat(){if(DB.chatLocked&&current!=='hefzy')return alert('الشات
 function toggleChat(){DB.chatLocked=!DB.chatLocked;save();render();}
 function sendDM(){let txt=document.getElementById('dmText').value;if(!txt)return;DB.dms.push({from:current,name:DB.users[current].name,text:txt});save();document.getElementById('dmText').value='';render();}
 function saveExam(){let u=DB.users[current];u.examDate=document.getElementById('examDate').value;u.examGoal=parseInt(document.getElementById('examGoal').value)||100;save();render();}
-function render(){if(!current||!DB.users[current])return;let u=DB.users[current];if(!u.track){u.track='American';u.grade='G10';u.path='General';}applyLang();updateLeague();updateSubjects();let today=new Date().toDateString();let todayMin=u.history[today]||0;document.getElementById('tTrack').innerText=TRACK_LABEL[u.track]||u.track;document.getElementById('tGrade').innerText=(GRADE_LABEL[u.grade]||u.grade)+(u.path&&u.path!=='General'&&u.path!=='عام'?' - '+u.path:'');document.getElementById('tStreak').innerText=u.streak;document.getElementById('tFreeze').innerText=u.freeze||0;document.getElementById('tToday').innerText=todayMin;document.getElementById('tPoints').innerText=u.points;document.getElementById('tTrees').innerText=u.trees||0;document.getElementById('hostPanel').style.display=current==='hefzy'?'block':'none';document.getElementById('hostChatCtrl').style.display=current==='hefzy'?'block':'none';document.getElementById('forest').innerHTML='🌳'.repeat(Math.min(u.trees||0,20))+(u.dead?`<br>💀 مات منك ${u.dead} شجرة`:'')+(u.trees===0?'<p style="font-size:12px">لسه مزرعتش شجر</p>':'');let sorted=Object.keys(DB.users).filter(id=> sameGroup(DB.users[id],u)).sort((a,b)=>DB.users[b].points-DB.users[a].points);document.getElementById('board').innerHTML=sorted.map((id,i)=>`${i+1}. ${DB.users[id].name} - ${DB.users[id].points} نقطة - 🔥${DB.users[id].streak} - 🌳${DB.users[id].trees||0}`).join('<br>')||'مفيش حد في مجموعتك لسه';let colors={Bronze:'#cd7f32',Silver:'#c0c0c0',Gold:'#ffd700'};document.getElementById('leagueBox').innerHTML=`<div class="league" style="background:${colors[u.league]};color:#000">دوريك: ${u.league} - ${u.points} نقطة</div>`;let chHtml='';DB.chals.forEach(c=>{if(c.track!==u.track||c.grade!==u.grade||c.path!==u.path) return;chHtml+=`<div style="border:1px solid var(--border);padding:10px;border-radius:12px;margin:5px"><b>${c.title}</b><br>مشاركين: ${c.joined.length} | خلصوا: ${c.done.length}<br>`;if(!c.joined.includes(current))chHtml+=`<button onclick="joinCh(${c.id})">Join</button>`;else chHtml+='مشارك ✅ ';if(current==='hefzy')c.joined.forEach(uid=>{if(!c.done.includes(uid))chHtml+=`<br><button class="hostBtn" onclick="approveCh(${c.id},'${uid}')">خلص ✅ ${DB.users[uid].name} +400</button>`});chHtml+='</div>';});document.getElementById('challenges').innerHTML=chHtml||'مفيش تحديات لمجموعتك';let now=new Date();let mMin=0,yMin=0,total=0;Object.keys(u.history).forEach(d=>{let dt=new Date(d);let mins=u.history[d];total+=mins;if(dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth())mMin+=mins;if(dt.getFullYear()===now.getFullYear())yMin+=mins;});document.getElementById('monthH').innerText=(mMin/60).toFixed(1);document.getElementById('yearH').innerText=(yMin/60).toFixed(1);document.getElementById('totalH').innerText=(total/60).toFixed(1);document.getElementById('bySubject').innerHTML=Object.keys(u.bySubject||{}).map(s=>`${s}: ${(u.bySubject[s]/60).toFixed(1)} ساعة`).join('<br>')||'لسه';let chart='';for(let i=29;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let ds=d.toDateString();let mins=u.history[ds]||0;chart+=`<div style="height:${Math.max(5,mins/2)}px" title="${ds} ${mins}د"></div>`;}document.getElementById('chart').innerHTML=chart;let myChat=DB.chat.filter(m=> m.track===u.track && m.grade===u.grade && m.path===u.path);document.getElementById('chatBox').innerHTML=myChat.map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text||''} ${m.media?(m.type.startsWith('video')?`<video src="${m.media}" controls></video>`:`<img src="${m.media}">`):''}</div>`).join('')+(DB.chatLocked?'<p>🔒 مقفول</p>':'');document.getElementById('dmBox').innerHTML=DB.dms.filter(m=>m.from===current||current==='hefzy').map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text}</div>`).join('')||'مفيش رسايل';if(u.examDate){let diff=Math.ceil((new Date(u.examDate)-new Date())/(1000*60*60*24));let done=total/60;let left=Math.max(0,u.examGoal-done);let perDay=diff>0?(left/diff).toFixed(1):0;document.getElementById('examInfo').innerHTML=`<b>فاضل ${diff} يوم</b><br>ذاكرت ${done.toFixed(1)} / ${u.examGoal} ساعة<br>فاضل ${left.toFixed(1)} ساعة، يعني ${perDay} ساعة كل يوم`;}setInterval(()=>{if(DB.users[current]&&DB.users[current].startTime){let mode=DB.users[current].startMode||'25';let elapsed=Math.floor((Date.now()-DB.users[current].startTime)/1000);let totalSec=mode==='0'?elapsed:(parseInt(mode)*60-elapsed);if(totalSec<0)totalSec=0;let h=String(Math.floor(totalSec/3600)).padStart(2,'0'),mi=String(Math.floor(totalSec%3600/60)).padStart(2,'0'),sec=String(totalSec%60).padStart(2,'0');document.getElementById('timer').innerText=mode==='0'?`${h}:${mi}:${sec}`:`${mi}:${sec}`;}},1000);}
+function render(){if(!current||!DB.users[current])return;let u=DB.users[current];if(!u.track){u.track='American';u.grade='G10';u.path='General';}applyLang();updateLeague();updateSubjects();let today=new Date().toDateString();let todayMin=u.history[today]||0;document.getElementById('tStreak').innerText=u.streak;document.getElementById('tFreeze').innerText=u.freeze||0;document.getElementById('tToday').innerText=todayMin;document.getElementById('tPoints').innerText=u.points;document.getElementById('tTrees').innerText=u.trees||0;document.getElementById('hostPanel').style.display=current==='hefzy'?'block':'none';document.getElementById('hostChatCtrl').style.display=current==='hefzy'?'block':'none';document.getElementById('forest').innerHTML='🌳'.repeat(Math.min(u.trees||0,20))+(u.dead?`<br>💀 مات منك ${u.dead} شجرة`:'')+(u.trees===0?'<p style="font-size:12px">لسه مزرعتش شجر</p>':'');let sorted=Object.keys(DB.users).filter(id=> sameGroup(DB.users[id],u)).sort((a,b)=>DB.users[b].points-DB.users[a].points);document.getElementById('board').innerHTML=sorted.map((id,i)=>`${i+1}. ${DB.users[id].name} - ${DB.users[id].points} نقطة - 🔥${DB.users[id].streak} - 🌳${DB.users[id].trees||0}`).join('<br>')||'مفيش حد في مجموعتك لسه';let colors={Bronze:'#cd7f32',Silver:'#c0c0c0',Gold:'#ffd700'};document.getElementById('leagueBox').innerHTML=`<div class="league" style="background:${colors[u.league]};color:#000">دوريك: ${u.league} - ${u.points} نقطة</div>`;let chHtml='';DB.chals.forEach(c=>{if(c.track!==u.track||c.grade!==u.grade||c.path!==u.path) return;chHtml+=`<div style="border:1px solid var(--border);padding:10px;border-radius:12px;margin:5px"><b>${c.title}</b><br>مشاركين: ${c.joined.length} | خلصوا: ${c.done.length}<br>`;if(!c.joined.includes(current))chHtml+=`<button onclick="joinCh(${c.id})">Join</button>`;else chHtml+='مشارك ✅ ';if(current==='hefzy')c.joined.forEach(uid=>{if(!c.done.includes(uid))chHtml+=`<br><button class="hostBtn" onclick="approveCh(${c.id},'${uid}')">خلص ✅ ${DB.users[uid].name} +400</button>`});chHtml+='</div>';});document.getElementById('challenges').innerHTML=chHtml||'مفيش تحديات لمجموعتك';let now=new Date();let mMin=0,yMin=0,total=0;Object.keys(u.history).forEach(d=>{let dt=new Date(d);let mins=u.history[d];total+=mins;if(dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth())mMin+=mins;if(dt.getFullYear()===now.getFullYear())yMin+=mins;});document.getElementById('monthH').innerText=(mMin/60).toFixed(1);document.getElementById('yearH').innerText=(yMin/60).toFixed(1);document.getElementById('totalH').innerText=(total/60).toFixed(1);document.getElementById('bySubject').innerHTML=Object.keys(u.bySubject||{}).map(s=>`${s}: ${(u.bySubject[s]/60).toFixed(1)} ساعة`).join('<br>')||'لسه';let chart='';for(let i=29;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let ds=d.toDateString();let mins=u.history[ds]||0;chart+=`<div style="height:${Math.max(5,mins/2)}px" title="${ds} ${mins}د"></div>`;}document.getElementById('chart').innerHTML=chart;let myChat=DB.chat.filter(m=> m.track===u.track && m.grade===u.grade && m.path===u.path);document.getElementById('chatBox').innerHTML=myChat.map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text||''} ${m.media?(m.type.startsWith('video')?`<video src="${m.media}" controls></video>`:`<img src="${m.media}">`):''}</div>`).join('')+(DB.chatLocked?'<p>🔒 مقفول</p>':'');document.getElementById('dmBox').innerHTML=DB.dms.filter(m=>m.from===current||current==='hefzy').map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text}</div>`).join('')||'مفيش رسايل';if(u.examDate){let diff=Math.ceil((new Date(u.examDate)-new Date())/(1000*60*60*24));let done=total/60;let left=Math.max(0,u.examGoal-done);let perDay=diff>0?(left/diff).toFixed(1):0;document.getElementById('examInfo').innerHTML=`<b>فاضل ${diff} يوم</b><br>ذاكرت ${done.toFixed(1)} / ${u.examGoal} ساعة<br>فاضل ${left.toFixed(1)} ساعة، يعني ${perDay} ساعة كل يوم`;}setInterval(()=>{if(DB.users[current]&&DB.users[current].startTime){let mode=DB.users[current].startMode||'25';let elapsed=Math.floor((Date.now()-DB.users[current].startTime)/1000);let totalSec=mode==='0'?elapsed:(parseInt(mode)*60-elapsed);if(totalSec<0)totalSec=0;let h=String(Math.floor(totalSec/3600)).padStart(2,'0'),mi=String(Math.floor(totalSec%3600/60)).padStart(2,'0'),sec=String(totalSec%60).padStart(2,'0');document.getElementById('timer').innerText=mode==='0'?`${h}:${mi}:${sec}`:`${mi}:${sec}`;}},1000);}
 window.onload=()=>{applyLang();document.body.dataset.theme=DB.theme||'dark';if(current&&DB.users[current]){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';render();}};
 </script></body></html>
