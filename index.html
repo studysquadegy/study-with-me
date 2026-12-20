@@ -2,105 +2,97 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study With Me - Hamburger</title>
+<title>Study Squad - V4 Firebase</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
-:root{--bg1:#0f172a;--bg2:#020617;--card:#1e293b;--text:#fff;--muted:#94a3b8;--border:rgba(255,255,255,.1);--input:#0f172a;--msg:#334155;--topbar:#020617}
-body[data-theme="light"]{--bg1:#eef2f7;--bg2:#ffffff;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:rgba(0,0,0,.08);--input:#f1f5f9;--msg:#f1f5f9;--topbar:#ffffff}
+:root{--bg1:#0f172a;--card:#1e293b;--text:#fff;--muted:#94a3b8;--border:rgba(255,255,255,.1);--input:#0f172a;--msg:#334155;--topbar:#020617}
+body[data-theme="light"]{--bg1:#eef2f7;--card:#fff;--text:#0f172a;--muted:#64748b;--border:rgba(0,0,0,.08);--input:#f1f5f9;--msg:#f1f5f9;--topbar:#fff}
 *{box-sizing:border-box;font-family:'Cairo',sans-serif}
-body{margin:0;background:var(--bg1);color:var(--text);min-height:100vh;transition:.3s}
-/* ===== الهيدر فوق - صغير ===== */
+body{margin:0;background:var(--bg1);color:var(--text);min-height:100vh}
 .header{position:sticky;top:0;z-index:40;background:var(--topbar);border-bottom:1px solid var(--border);padding:8px 10px;display:flex;align-items:center;gap:8px}
-.burger{width:40px;height:40px;font-size:20px;background:var(--msg);color:var(--text);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0}
-.logo-top{font-weight:900;font-size:15px;white-space:nowrap}
-.logo-top span{font-size:11px;color:var(--muted);display:block;font-weight:400;line-height:1}
-/* الستريك والحاجات - صغيرة */
+.burger{width:40px;height:40px;font-size:20px;background:var(--msg);color:var(--text);border:1px solid var(--border);border-radius:10px;cursor:pointer;padding:0}
+.logo-top{font-weight:900;font-size:15px}.logo-top span{font-size:11px;color:var(--muted);display:block;font-weight:400}
 .mini-stats{display:flex;gap:5px;flex-wrap:wrap;flex:1;justify-content:flex-end}
-.mini-stats span{background:var(--msg);padding:4px 7px;border-radius:999px;font-size:11px;display:flex;gap:3px;align-items:center;white-space:nowrap;line-height:1.2}
-.mini-stats b{color:#f59e0b;font-size:11px}
-.mini-stats button{padding:3px 7px;font-size:11px;border-radius:999px;background:var(--msg);color:var(--text);border:none}
-/* ===== القايمة الجانبية - بتطلع بالهمبرجر ===== */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:45;display:none}
-.overlay.open{display:block}
-.sidebar{width:280px;max-width:85vw;background:var(--card);height:100dvh;padding:16px 14px;position:fixed;right:0;top:0;z-index:50;border-left:1px solid var(--border);display:flex;flex-direction:column;transform:translateX(110%);transition:transform .28s ease;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
+.mini-stats span{background:var(--msg);padding:4px 7px;border-radius:999px;font-size:11px;display:flex;gap:3px;align-items:center;white-space:nowrap}
+.mini-stats b{color:#f59e0b;font-size:11px}.mini-stats button{padding:3px 7px;font-size:11px;border-radius:999px;background:var(--msg);color:var(--text);border:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:45;display:none}.overlay.open{display:block}
+.sidebar{width:280px;max-width:85vw;background:var(--card);height:100dvh;padding:16px 14px;position:fixed;right:0;top:0;z-index:50;border-left:1px solid var(--border);display:flex;flex-direction:column;transform:translateX(110%);transition:transform .28s}
 .sidebar.open{transform:translateX(0)}
-.sidebar .close{position:absolute;left:12px;top:12px;width:32px;height:32px;background:var(--msg);color:var(--text);border:none;border-radius:50%;font-size:16px;padding:0;cursor:pointer}
+.sidebar .close{position:absolute;left:12px;top:12px;width:32px;height:32px;background:var(--msg);color:var(--text);border:none;border-radius:50%;font-size:16px;padding:0}
 .sidebar .logo{display:flex;align-items:center;gap:10px;padding:8px 6px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
-.sidebar .logo .avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-.sidebar .logo b{font-size:17px;line-height:1.2}.sidebar .logo span{font-size:11px;color:var(--muted)}
+.sidebar .logo .avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px}
 .sidebar button.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin:4px 0;background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--border);border-radius:14px;text-align:right;cursor:pointer;font-size:15px;font-weight:700}
 .sidebar button.menu-item.active{background:#22c55e;color:#000}
 .sidebar button.menu-item .icon{font-size:20px;width:26px;text-align:center}
-.theme-row{display:flex;gap:8px;margin:8px 0}.theme-row button{flex:1;justify-content:center;font-size:12px;padding:9px;border-radius:12px;border:1px solid var(--border);cursor:pointer}
-.main{padding:12px 12px 20px;width:100%;max-width:720px;margin:0 auto}
+.theme-row{display:flex;gap:8px;margin:8px 0}.theme-row button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--border);cursor:pointer}
+.main{padding:12px;max-width:720px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--border);padding:16px;border-radius:18px;margin:10px 0;width:100%}
 input,select{padding:12px;margin:6px 0;border-radius:12px;border:1px solid var(--border);background:var(--input);color:var(--text);width:100%;outline:none;font-size:15px}
 button{cursor:pointer;background:#22c55e;font-weight:800;color:#000;padding:12px;border-radius:12px;border:none;font-size:15px}
-.timer-btns{display:flex;gap:8px;margin-top:10px;flex-direction:column}
-.timer-btns button{width:100%;padding:13px;font-size:15px}
+.timer-btns{display:flex;gap:8px;flex-direction:column}.timer-btns button{width:100%}
 .page{display:none}.page.active{display:block}
-.stop{font-size:52px;text-align:center;font-weight:900;line-height:1.1;margin:14px 0}
+.stop{font-size:52px;text-align:center;font-weight:900}
 .bar{display:flex;gap:3px;height:90px;align-items:end;overflow-x:auto}.bar div{background:#22c55e;width:18px;min-height:5px;border-radius:4px 4px 0 0}
 .msg{background:var(--msg);padding:8px;border-radius:10px;margin:5px 0}.msg img,.msg video{max-width:100%;border-radius:10px}
 .hostBtn{background:#f59e0b!important;color:#fff!important}
 .league{padding:12px;border-radius:14px;text-align:center;font-weight:bold}
-.trackBtn{padding:10px;border-radius:12px;background:var(--msg)!important;color:var(--text)!important;border:1px solid var(--border)!important;cursor:pointer;font-weight:700}
+.trackBtn{padding:10px;border-radius:12px;background:var(--msg)!important;color:var(--text)!important;border:1px solid var(--border)!important;cursor:pointer}
 .trackBtn.active{background:#22c55e!important;color:#000!important}
-.gradeBtn{padding:9px 12px;border-radius:999px;background:var(--msg)!important;color:var(--text)!important;border:1px solid var(--border)!important;cursor:pointer;font-weight:700}
+.gradeBtn{padding:9px 12px;border-radius:999px;background:var(--msg)!important;color:var(--text)!important;border:1px solid var(--border)!important;cursor:pointer}
 .gradeBtn.active{background:#0ea5e9!important;color:#fff!important}
-@media(min-width:751px){.timer-btns{flex-direction:row}.timer-btns button{flex:1}}
+.online-dot{width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
 </style></head>
 <body data-theme="dark">
-<!-- الهيدر -->
-<div class="header">
-<button class="burger" onclick="toggleMenu()">☰</button>
-<div class="logo-top">Study With Me<span id="logoTrack">American • G10</span></div>
-<div class="mini-stats">
-<span>🔥 <b id="tStreak">0</b> 🧊 <span id="tFreeze">1</span></span>
-<span>⏱️ <b id="tToday">0</b></span>
-<span>⭐ <b id="tPoints">0</b></span>
-<span>🌳 <b id="tTrees">0</b></span>
-<span><button onclick="toggleTheme()">🌙 / ☀️</button></span>
-</div>
-</div>
-<!-- القايمة -->
+<div class="header"><button class="burger" onclick="toggleMenu()">☰</button><div class="logo-top">Study Squad<span id="logoTrack">American • G10</span></div><div class="mini-stats"><span><span class="online-dot"></span> <span id="onlineTxt">Online</span></span><span>🔥 <b id="tStreak">0</b> 🧊 <span id="tFreeze">1</span></span><span>⏱️ <b id="tToday">0</b></span><span>⭐ <b id="tPoints">0</b></span><span>🌳 <b id="tTrees">0</b></span><span><button onclick="toggleTheme()">🌙 / ☀️</button></span></div></div>
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-<div class="sidebar" id="side">
-<button class="close" onclick="toggleMenu()">✕</button>
-<div class="logo"><div class="avatar">📚</div><div><b>Study With Me</b><br><span id="logoTrack2">American • G10</span></div></div>
-<div class="theme-row"><button onclick="setTheme('dark')" style="background:#0f172a;color:#fff">🌙 Dark</button><button onclick="setTheme('light')" style="background:#fff;color:#000">☀️ Light</button></div>
-<button class="menu-item active" data-page="timer" onclick="go('timer')"><span class="icon">⏱️</span>ستوب واتش</button>
-<button class="menu-item" data-page="board" onclick="go('board')"><span class="icon">🏆</span>ليدر بورد</button>
-<button class="menu-item" data-page="chals" onclick="go('chals')"><span class="icon">🎯</span>التحديات</button>
-<button class="menu-item" data-page="dash" onclick="go('dash')"><span class="icon">📊</span>داش بورد</button>
-<button class="menu-item" data-page="chat" onclick="go('chat')"><span class="icon">💬</span>الشات</button>
-<button class="menu-item" data-page="dm" onclick="go('dm')"><span class="icon">📩</span>كلم الهوست</button>
-<button class="menu-item" data-page="exam" onclick="go('exam')"><span class="icon">📅</span>عدّاد الامتحان</button>
-<button class="menu-item" onclick="toggleLang()"><span class="icon">🌐</span>عربي / English</button>
-<button class="menu-item" onclick="logout()" style="background:#ef4444;color:#fff"><span class="icon">🚪</span>خروج</button>
-<p style="font-size:11px;color:var(--muted);text-align:center;margin-top:auto">مجموعتك بس • مش بتختلط بحد تاني</p>
-</div>
+<div class="sidebar" id="side"><button class="close" onclick="toggleMenu()">✕</button><div class="logo"><div class="avatar">📚</div><div><b>Study Squad</b><br><span id="logoTrack2">American • G10</span></div></div><div class="theme-row"><button onclick="setTheme('dark')" style="background:#0f172a;color:#fff">🌙 Dark</button><button onclick="setTheme('light')" style="background:#fff;color:#000">☀️ Light</button></div>
+<button class="menu-item active" data-page="timer" onclick="go('timer')"><span class="icon">⏱️</span>ستوب واتش</button><button class="menu-item" data-page="board" onclick="go('board')"><span class="icon">🏆</span>ليدر بورد</button><button class="menu-item" data-page="chals" onclick="go('chals')"><span class="icon">🎯</span>التحديات</button><button class="menu-item" data-page="dash" onclick="go('dash')"><span class="icon">📊</span>داش بورد</button><button class="menu-item" data-page="chat" onclick="go('chat')"><span class="icon">💬</span>الشات</button><button class="menu-item" data-page="dm" onclick="go('dm')"><span class="icon">📩</span>كلم الهوست</button><button class="menu-item" data-page="exam" onclick="go('exam')"><span class="icon">📅</span>عدّاد الامتحان</button><button class="menu-item" onclick="toggleLang()"><span class="icon">🌐</span>عربي / English</button><button class="menu-item" onclick="logout()" style="background:#ef4444;color:#fff"><span class="icon">🚪</span>خروج</button></div>
 <div class="main">
-<div id="login" class="card"><h3>دخول - اختار نظامك وسنتك</h3>
-<p style="font-weight:700">1- نظامك:</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="trackBtn active" id="tr-American" onclick="setTrack('American')">🇺🇸 أميريكان</button><button type="button" class="trackBtn" id="tr-Baccalaureate" onclick="setTrack('Baccalaureate')">🎓 بكالوريا</button><button type="button" class="trackBtn" id="tr-Thanawy" onclick="setTrack('Thanawy')">📚 ثانوي عام</button></div>
+<div id="login" class="card"><h3>دخول - اختار نظامك وسنتك</h3><p style="font-size:12px;color:var(--muted)">✅ مربوط بـ Firebase - كل الناس شايفة بعض دلوقتي</p>
+<p style="font-weight:700">1- نظامك:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="trackBtn active" id="tr-American" onclick="setTrack('American')">🇺🇸 أميريكان</button><button type="button" class="trackBtn" id="tr-Baccalaureate" onclick="setTrack('Baccalaureate')">🎓 بكالوريا</button><button type="button" class="trackBtn" id="tr-Thanawy" onclick="setTrack('Thanawy')">📚 ثانوي عام</button></div>
 <p style="font-weight:700">2- سنتك:</p><div id="gradeBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
 <p style="font-weight:700" id="pathLabel">3- المسار / الشعبة:</p><div id="pathBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
 <input id="uid" placeholder="ID"><input id="pass" type="password" placeholder="Password"><input id="name" placeholder="اسمك"><button onclick="login()" style="width:100%">دخول</button></div>
 <div id="app" style="display:none">
 <div id="p-timer" class="page active"><div class="card"><h3>🌱 ازرع شجرتك</h3><p><b id="myTrackLabel">American G10</b></p><p>اختار المادة:</p><select id="subject"></select><select id="mode"><option value="25">Pomodoro 25 / 5</option><option value="50">Deep 50 / 10</option><option value="0">Stopwatch مفتوح</option></select><label><input type="checkbox" id="soundOn" style="width:auto"> 🔊 صوت تركيز</label><div class="stop" id="timer">25:00</div><div id="treeState" style="text-align:center;font-size:48px">🌱</div><p id="treeMsg" style="text-align:center;font-size:13px">ابدأ ومتخرجش عشان الشجرة تكبر</p><div class="timer-btns"><button onclick="startTimer()">🌱 ابدأ وازرع</button><button onclick="stopTimer()" style="background:#ef4444;color:#fff">وقف واحفظ</button><button onclick="giveUp()" style="background:#64748b;color:#fff">استسلم 💀</button></div><h4>🌳 غابتي:</h4><div id="forest"></div></div></div>
-<div id="p-board" class="page"><div class="card"><h3>🏆 ليدر بورد - <span id="boardTitle"></span></h3><p style="font-size:12px;color:var(--muted)">بتشوف اللي في نفس نظامك وسنتك ومسارك بس</p><div id="leagueBox"></div><div id="board"></div></div></div>
+<div id="p-board" class="page"><div class="card"><h3>🏆 ليدر بورد - <span id="boardTitle"></span></h3><p style="font-size:12px">🔴 Live - بتتحدث لوحدها من Firebase</p><div id="leagueBox"></div><div id="board"></div></div></div>
 <div id="p-chals" class="page"><div class="card"><h3>🎯 التحديات - مجموعتك بس</h3><div id="challenges"></div><div id="hostPanel" style="display:none"><input id="chTitle" placeholder="اسم التحدي"><button class="hostBtn" onclick="addChallenge()" style="width:100%">+ ضيف تحدي لمجموعتك</button></div></div></div>
 <div id="p-dash" class="page"><div class="card"><h3>📊 داش بورد</h3><p>نظامك: <b id="dashTrack"></b></p><p>الشهر: <b id="monthH">0</b> س | السنة: <b id="yearH">0</b> س | الكلي: <b id="totalH">0</b> س</p><h4>حسب المادة:</h4><div id="bySubject"></div><h4>آخر 30 يوم:</h4><div class="bar" id="chart"></div></div></div>
-<div id="p-chat" class="page"><div class="card"><h3>💬 شات - <span id="chatTitle"></span></h3><p style="font-size:12px;color:var(--muted)">بتكلم اللي في نفس سنتك ومسارك بس</p><div id="chatBox"></div><input id="chatText" placeholder="اكتب..."><input type="file" id="chatFile" accept="image/*,video/*"><button onclick="sendChat()" style="width:100%">ابعت</button><div id="hostChatCtrl" style="display:none"><button class="hostBtn" onclick="toggleChat()" style="width:100%">قفل / فتح الشات</button></div></div></div>
+<div id="p-chat" class="page"><div class="card"><h3>💬 شات - <span id="chatTitle"></span></h3><p style="font-size:12px">🔴 Live - الرسايل بتوصل في نفس اللحظة</p><div id="chatBox"></div><input id="chatText" placeholder="اكتب..."><input type="file" id="chatFile" accept="image/*"><button onclick="sendChat()" style="width:100%">ابعت</button><div id="hostChatCtrl" style="display:none"><button class="hostBtn" onclick="toggleChat()" style="width:100%">قفل / فتح الشات</button></div></div></div>
 <div id="p-dm" class="page"><div class="card"><h3>📩 كلم الهوست</h3><div id="dmBox"></div><input id="dmText" placeholder="اسأل الهوست..."><button onclick="sendDM()" style="width:100%">ابعت للهوست</button></div></div>
 <div id="p-exam" class="page"><div class="card"><h3>📅 عدّاد الامتحان</h3><p id="examHint"></p><input type="date" id="examDate"><input type="number" id="examGoal" placeholder="هدفك كام ساعة؟"><button onclick="saveExam()" style="width:100%">حفظ</button><div id="examInfo"></div></div></div>
 </div></div>
 <script>
+// ===== FIREBASE CONFIG - بتاعك =====
+const firebaseConfig = {
+  apiKey: "AIzaSyAglAYx-d9nSrFL67Tp88n0ex1ue9Ymces",
+  authDomain: "study-squad-965dd.firebaseapp.com",
+  databaseURL: "https://study-squad-965dd-default-rtdb.firebaseio.com",
+  projectId: "study-squad-965dd",
+  storageBucket: "study-squad-965dd.firebasestorage.app",
+  messagingSenderId: "869316278815",
+  appId: "1:869316278815:web:2bcb93dbcc0fe0b8f8332a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 const KEY='swm_v3';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"users":{},"chals":[],"chat":[],"dms":[],"chatLocked":false,"lang":"ar","theme":"dark"}');
 let current=localStorage.getItem('swm_current'); let audioCtx=null;
 let selectedTrack='American', selectedGrade='G10', selectedPath='General';
+function syncToFirebase(){ try{ db.ref('studySquad').set(DB); localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){ localStorage.setItem(KEY,JSON.stringify(DB)); } }
+function save(){ syncToFirebase(); }
+db.ref('studySquad').on('value', snap=>{
+  let val=snap.val();
+  if(val && Object.keys(val.users||{}).length>0){
+    DB = val; if(!DB.users) DB.users={}; if(!DB.chals) DB.chals=[]; if(!DB.chat) DB.chat=[]; if(!DB.dms) DB.dms=[];
+    localStorage.setItem(KEY,JSON.stringify(DB));
+    if(current && DB.users[current]) render();
+    document.getElementById('onlineTxt').innerText='Online - Live';
+  }
+});
 const GRADES={American:['G10','G11','G12'],Baccalaureate:['1','2','3'],Thanawy:['1','2','3']};
 const GRADE_LABEL={G10:'G10',G11:'G11',G12:'G12','1':'أولى','2':'تانية','3':'تالتة'};
 const PATHS={American:{G10:['General'],G11:['General'],G12:['General']},Baccalaureate:{'1':['عام'],'2':['طب وعلوم حياة','هندسة وعلوم حاسب','أعمال','آداب وفنون'],'3':['طب وعلوم حياة','هندسة وعلوم حاسب','أعمال','آداب وفنون']},Thanawy:{'1':['عام'],'2':['علمي','أدبي'],'3':['علمي علوم','علمي رياضة','أدبي']}};
@@ -133,7 +125,6 @@ function getSubjects(track,grade,path){
  return ['اللغة العربية','اللغة الأجنبية الأولى','التاريخ','الجغرافيا','الإحصاء'];
 }
 const TRACK_LABEL={American:'🇺🇸 American',Baccalaureate:'🎓 Baccalaureate',Thanawy:'📚 Thanawy'};
-function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
 function setTheme(t){DB.theme=t;save();document.body.dataset.theme=t;}
 function toggleTheme(){setTheme(document.body.dataset.theme==='dark'?'light':'dark');}
 document.body.dataset.theme=DB.theme||'dark';
