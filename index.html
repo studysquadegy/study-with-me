@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study With Me - V5 Tracks</title>
+<title>Study With Me - V6 Final</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
 *{box-sizing:border-box;font-family:'Cairo',sans-serif}
@@ -32,7 +32,7 @@ button{cursor:pointer;background:linear-gradient(90deg,#22c55e,#16a34a);font-wei
 </style></head>
 <body>
 <div class="sidebar">
-<div class="logo"><div class="avatar">📚</div><div><b>Study With Me</b><br><span>V5 • أنظمة ومسارات</span></div></div>
+<div class="logo"><div class="avatar">📚</div><div><b>Study With Me</b><br><span>V6 • أنظمة ومسارات</span></div></div>
 <button onclick="show('timer')" class="active" data-page="timer"><span class="icon">⏱️</span><span>ستوب واتش</span></button>
 <button onclick="show('board')" data-page="board"><span class="icon">🏆</span><span>ليدر بورد</span></button>
 <button onclick="show('chals')" data-page="chals"><span class="icon">🎯</span><span>التحديات</span></button>
@@ -44,7 +44,7 @@ button{cursor:pointer;background:linear-gradient(90deg,#22c55e,#16a34a);font-wei
 <button onclick="logout()" style="background:rgba(239,68,68,.15);color:#fca5a5"><span class="icon">🚪</span>خروج</button>
 </div>
 <div class="topbar">
-<span>🎓 <b id="tSystem">-</b> | <b id="tTrack">-</b></span>
+<span>🎓 <b id="tSystem">-</b> | <b id="tYear">-</b> | <b id="tTrack">-</b></span>
 <span>🔥 ستريك: <b id="tStreak">0</b> 🧊 <span id="tFreeze">1</span></span>
 <span>⏱️ النهاردة: <b id="tToday">0</b> د</span>
 <span>⭐ نقط: <b id="tPoints">0</b></span>
@@ -54,15 +54,17 @@ button{cursor:pointer;background:linear-gradient(90deg,#22c55e,#16a34a);font-wei
 <div class="main">
 <div id="login" class="card"><h3>دخول</h3>
 <input id="uid" placeholder="ID"><input id="pass" type="password" placeholder="Password"><input id="name" placeholder="اسمك">
-<p>اختار نظامك:</p><select id="system" onchange="updateTrackOptions('login')"><option value="american">🇺🇸 أميركان</option><option value="thanawy">📚 ثانوي عام</option><option value="baccalaureate">🎓 بكالوريا</option></select>
-<p id="trackLabel">اختار المسار:</p><select id="track"></select>
+<p>1 - اختار نظامك:</p><select id="system" onchange="updateLoginOptions()"><option value="american">🇺🇸 أميركان</option><option value="thanawy">📚 ثانوي عام</option><option value="baccalaureate">🎓 بكالوريا</option></select>
+<p>2 - اختار السنة:</p><select id="year"></select>
+<p id="trackLabel">3 - اختار المسار / الامتحان:</p><select id="track"></select>
 <button onclick="login()">دخول</button></div>
 <div id="app" style="display:none">
 <div id="p-timer" class="page active"><div class="card"><h3>🌱 ازرع شجرتك</h3>
 <p style="font-size:13px">نظامك:</p>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sysBtn" id="btn-american" onclick="switchSystem('american')">🇺🇸 أميركان</button><button class="sysBtn" id="btn-thanawy" onclick="switchSystem('thanawy')">📚 ثانوي</button><button class="sysBtn" id="btn-baccalaureate" onclick="switchSystem('baccalaureate')">🎓 بكالوريا</button></div>
-<p style="font-size:13px" id="trackTitle">المسار / الشعبة:</p><div id="trackButtons" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-<select id="subject"></select>
+<p style="font-size:13px">السنة:</p><div id="yearButtons" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<p style="font-size:13px" id="trackTitle">المسار:</p><div id="trackButtons" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<p style="font-size:13px">موادك:</p><select id="subject"></select>
 <select id="mode"><option value="25">Pomodoro 25 / 5</option><option value="50">Deep 50 / 10</option><option value="0">Stopwatch مفتوح</option></select>
 <label><input type="checkbox" id="soundOn" style="width:auto"> 🔊 صوت تركيز</label>
 <div class="stop" id="timer">25:00</div><div id="treeState" style="text-align:center;font-size:44px">🌱</div><p id="treeMsg" style="text-align:center;font-size:12px">ابدأ ومتخرجش عشان الشجرة تكبر</p>
@@ -76,41 +78,55 @@ button{cursor:pointer;background:linear-gradient(90deg,#22c55e,#16a34a);font-wei
 <div id="p-exam" class="page"><div class="card"><h3>📅 عدّاد الامتحان</h3><input type="date" id="examDate"><input type="number" id="examGoal" placeholder="هدفك كام ساعة؟ مثلا 100"><button onclick="saveExam()">حفظ</button><div id="examInfo"></div></div></div>
 </div></div>
 <script>
-const KEY='swm_v5';
+const KEY='swm_v6';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"users":{},"chals":[],"chat":[],"dms":[],"chatLocked":false,"lang":"ar"}');
-let old=JSON.parse(localStorage.getItem('swm_v4')||'null'); if(old&&Object.keys(DB.users).length===0){DB.users=old.users||{};DB.chals=old.chals||[];DB.chat=old.chat||[];DB.dms=old.dms||[];save();}
+let old=JSON.parse(localStorage.getItem('swm_v5')||'null'); if(old&&Object.keys(DB.users).length===0){DB.users=old.users||{};DB.chals=old.chals||[];DB.chat=old.chat||[];DB.dms=old.dms||[];save();}
 let current=localStorage.getItem('swm_current'); let audioCtx=null;
-// ===== الأنظمة والمسارات والمواد اللي كنا ظابطينها =====
+// ===== التقسيمة الجديدة اللي انت طلبتها =====
 const SYSTEMS={
-american:{name:'أميركان',label:'اختار الامتحان:',tracks:{
- est:{name:'EST',subjects:['EST Math','EST English','EST 2 Math','EST 2 Biology','EST 2 Physics','Biology','Chemistry','عربي / دين']},
- act:{name:'ACT',subjects:['ACT Math','ACT English','ACT Science','ACT Reading','Biology','Chemistry','عربي / دين']},
- sat:{name:'SAT',subjects:['SAT Math','SAT English','Biology','Physics','Chemistry','عربي / دين']}
-}},
-thanawy:{name:'ثانوي عام',label:'اختار الشعبة:',tracks:{
- science:{name:'علمي علوم',subjects:['عربي','English','فيزياء','كيمياء','أحياء','جيولوجيا','لغة ثانية']},
- math:{name:'علمي رياضة',subjects:['عربي','English','فيزياء','كيمياء','رياضيات','جبر وهندسة','تفاضل','لغة ثانية']},
- literary:{name:'أدبي',subjects:['عربي','English','تاريخ','جغرافيا','فلسفة','علم نفس','لغة ثانية']}
-}},
-baccalaureate:{name:'بكالوريا',label:'اختار المسار:',tracks:{
- med:{name:'طب وعلوم الحياة',subjects:['عربي بكالوريا','English بكالوريا','أحياء','كيمياء','فيزياء','رياضيات']},
- eng:{name:'هندسة وعلوم حاسب',subjects:['عربي بكالوريا','English بكالوريا','رياضيات','فيزياء','كيمياء','علوم حاسب']},
- business:{name:'أعمال',subjects:['عربي بكالوريا','English بكالوريا','رياضيات أعمال','اقتصاد','محاسبة','إدارة أعمال']},
- arts:{name:'آداب وفنون',subjects:['عربي بكالوريا','English بكالوريا','تاريخ','جغرافيا','فلسفة ومنطق','علم نفس']}
-}}
+american:{
+ name:'أميركان', yearLabel:'اختار الجريد:', trackLabel:'اختار الامتحان:',
+ years:{g10:'جريد 10',g11:'جريد 11',g12:'جريد 12'},
+ tracks:{est:'EST',sat:'SAT',act:'ACT'},
+ getSubjects:(year,track)=>['English','Math','عربي','تاريخ','Biology','Math 2']
+},
+thanawy:{
+ name:'ثانوي عام', yearLabel:'اختار السنة:', trackLabel:'اختار الشعبة:',
+ years:{y1:'أولى ثانوي',y2:'تانية ثانوي',y3:'تالتة ثانوي'},
+ tracksByYear:{y1:{general:'عام - كل المواد'},y2:{science:'علمي',literary:'أدبي'},y3:{science:'علمي',literary:'أدبي'}},
+ getSubjects:(year,track)=>{
+  if(year==='y1') return ['عربي','English','رياضيات','فيزياء','كيمياء','أحياء','تاريخ','جغرافيا'];
+  if(track==='science') return ['عربي','English','فيزياء','كيمياء','أحياء','رياضيات'];
+  return ['عربي','English','تاريخ','جغرافيا','فلسفة','علم نفس'];
+ }
+},
+baccalaureate:{
+ name:'بكالوريا', yearLabel:'اختار السنة:', trackLabel:'اختار المسار:',
+ years:{y1:'أولى بكالوريا',y2:'تانية بكالوريا',y3:'تالتة بكالوريا'},
+ tracks:{med:'طب وعلوم الحياة',eng:'هندسة وعلوم حاسب',business:'أعمال',arts:'آداب وفنون'},
+ getSubjects:(year,track)=>{
+  if(track==='med') return ['English','عربي','تاريخ','فيزياء'];
+  if(track==='eng') return ['English','عربي','رياضيات','فيزياء'];
+  if(track==='business') return ['English','عربي','رياضيات','اقتصاد'];
+  return ['English','عربي','تاريخ','جغرافيا'];
+ }
+}
 };
+function getTracks(sys,year){ if(sys==='thanawy') return SYSTEMS.thanawy.tracksByYear[year]||{general:'عام'}; return SYSTEMS[sys].tracks; }
+function getSubjects(sys,year,track){ return SYSTEMS[sys].getSubjects(year,track); }
 function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p-'+id).classList.add('active');document.querySelectorAll('.sidebar button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
 function toggleLang(){DB.lang=DB.lang==='ar'?'en':'ar';save();render();}
-function updateTrackOptions(where){let sys=document.getElementById('system').value;let sel=document.getElementById('track');let label=document.getElementById('trackLabel');if(label)label.innerText=SYSTEMS[sys].label;sel.innerHTML=Object.keys(SYSTEMS[sys].tracks).map(k=>`<option value="${k}">${SYSTEMS[sys].tracks[k].name}</option>`).join('');}
-function switchSystem(sys){let u=DB.users[current];u.system=sys;let firstTrack=Object.keys(SYSTEMS[sys].tracks)[0];u.track=firstTrack;save();render();}
+function updateLoginOptions(){let sys=document.getElementById('system').value;let ySel=document.getElementById('year');let tSel=document.getElementById('track');ySel.innerHTML=Object.keys(SYSTEMS[sys].years).map(k=>`<option value="${k}">${SYSTEMS[sys].years[k]}</option>`).join('');let tracks=getTracks(sys,ySel.value);tSel.innerHTML=Object.keys(tracks).map(k=>`<option value="${k}">${tracks[k]}</option>`).join('');document.getElementById('trackLabel').innerText='3 - '+SYSTEMS[sys].trackLabel; ySel.onchange=()=>{let tr=getTracks(sys,ySel.value);tSel.innerHTML=Object.keys(tr).map(k=>`<option value="${k}">${tr[k]}</option>`).join('');}; }
+function switchSystem(sys){let u=DB.users[current];u.system=sys;u.year=Object.keys(SYSTEMS[sys].years)[0];let tr=getTracks(sys,u.year);u.track=Object.keys(tr)[0];save();render();}
+function switchYear(year){let u=DB.users[current];u.year=year;let tr=getTracks(u.system,year);if(!tr[u.track])u.track=Object.keys(tr)[0];save();render();}
 function switchTrack(track){let u=DB.users[current];u.track=track;save();render();}
 function login(){
- let id=document.getElementById('uid').value.trim(), pw=document.getElementById('pass').value, nm=document.getElementById('name').value.trim()||id, sys=document.getElementById('system').value, track=document.getElementById('track').value;
+ let id=document.getElementById('uid').value.trim(), pw=document.getElementById('pass').value, nm=document.getElementById('name').value.trim()||id, sys=document.getElementById('system').value, year=document.getElementById('year').value, track=document.getElementById('track').value;
  if(!id||!pw) return alert('اكتب ID و Password');
  if(id==='hefzy'){ if(DB.users['hefzy']){ if(DB.users['hefzy'].pass!==pw) return alert('ده حساب الهوست، الباسورد غلط!'); } else { if(pw!=='1322010') return alert('ماينفعش تسجل كـ hefzy'); } }
- if(DB.users[id]){ if(DB.users[id].pass!==pw) return alert('باسورد غلط'); DB.users[id].system=sys; DB.users[id].track=track; }
- else{ DB.users[id]={pass:pw,name:nm,system:sys,track:track,points:0,streak:0,lastActive:Date.now(),history:{},bySubject:{},trees:0,dead:0,freeze:1,league:'Bronze',examDate:'',examGoal:100}; }
+ if(DB.users[id]){ if(DB.users[id].pass!==pw) return alert('باسورد غلط'); DB.users[id].system=sys; DB.users[id].year=year; DB.users[id].track=track; }
+ else{ DB.users[id]={pass:pw,name:nm,system:sys,year:year,track:track,points:0,streak:0,lastActive:Date.now(),history:{},bySubject:{},trees:0,dead:0,freeze:1,league:'Bronze',examDate:'',examGoal:100}; }
  current=id; localStorage.setItem('swm_current',id); checkStreak(); save();
  document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; render();
 }
@@ -124,11 +140,11 @@ function updateLeague(){Object.keys(DB.users).forEach(id=>{let p=DB.users[id].po
 function addChallenge(){if(current!=='hefzy')return;let t=document.getElementById('chTitle').value;let sys=document.getElementById('chSystem').value;if(!t)return;DB.chals.push({id:Date.now(),title:t,sys:sys,joined:[],done:[]});save();render();}
 function joinCh(id){let c=DB.chals.find(x=>x.id===id);if(!c.joined.includes(current))c.joined.push(current);save();render();}
 function approveCh(cid,uid){if(current!=='hefzy')return;let c=DB.chals.find(x=>x.id===cid);if(!c.done.includes(uid)){c.done.push(uid);DB.users[uid].points+=400;updateLeague();save();render();}}
-function sendChat(){if(DB.chatLocked&&current!=='hefzy')return alert('الشات مقفول');let txt=document.getElementById('chatText').value;let f=document.getElementById('chatFile').files[0];let u=DB.users[current];let key=u.system+'_'+u.track;if(f){let r=new FileReader();r.onload=()=>{DB.chat.push({user:current,name:DB.users[current].name,text:txt,media:r.result,type:f.type,key:key});save();render();};r.readAsDataURL(f);}else if(txt){DB.chat.push({user:current,name:DB.users[current].name,text:txt,key:key});save();render();}document.getElementById('chatText').value='';}
+function sendChat(){if(DB.chatLocked&&current!=='hefzy')return alert('الشات مقفول');let txt=document.getElementById('chatText').value;let f=document.getElementById('chatFile').files[0];let u=DB.users[current];let key=u.system+'_'+u.year+'_'+u.track;if(f){let r=new FileReader();r.onload=()=>{DB.chat.push({user:current,name:DB.users[current].name,text:txt,media:r.result,type:f.type,key:key});save();render();};r.readAsDataURL(f);}else if(txt){DB.chat.push({user:current,name:DB.users[current].name,text:txt,key:key});save();render();}document.getElementById('chatText').value='';}
 function toggleChat(){DB.chatLocked=!DB.chatLocked;save();render();}
 function sendDM(){let txt=document.getElementById('dmText').value;if(!txt)return;DB.dms.push({from:current,name:DB.users[current].name,text:txt});save();document.getElementById('dmText').value='';render();}
 function saveExam(){let u=DB.users[current];u.examDate=document.getElementById('examDate').value;u.examGoal=parseInt(document.getElementById('examGoal').value)||100;save();render();}
-function render(){if(!current||!DB.users[current])return;let u=DB.users[current];if(!u.system)u.system='american';if(!u.track||!SYSTEMS[u.system].tracks[u.track])u.track=Object.keys(SYSTEMS[u.system].tracks)[0];let sys=SYSTEMS[u.system];let track=sys.tracks[u.track];updateLeague();let today=new Date().toDateString();let todayMin=u.history[today]||0;document.getElementById('tSystem').innerText=sys.name;document.getElementById('tTrack').innerText=track.name;document.querySelectorAll('.sysName2').forEach(e=>e.innerText=sys.name+' - '+track.name);document.getElementById('trackTitle').innerText=sys.label;document.getElementById('tStreak').innerText=u.streak;document.getElementById('tFreeze').innerText=u.freeze||0;document.getElementById('tToday').innerText=todayMin;document.getElementById('tPoints').innerText=u.points;document.getElementById('tTrees').innerText=u.trees||0;document.getElementById('tLeague').innerText=u.league||'Bronze';document.getElementById('hostPanel').style.display=current==='hefzy'?'block':'none';document.getElementById('hostChatCtrl').style.display=current==='hefzy'?'block':'none';document.getElementById('subject').innerHTML=track.subjects.map(s=>`<option>${s}</option>`).join('');['american','thanawy','baccalaureate'].forEach(s=>{let b=document.getElementById('btn-'+s);if(b)b.classList.toggle('activeSys',s===u.system);});document.getElementById('trackButtons').innerHTML=Object.keys(sys.tracks).map(k=>`<button class="trackBtn ${k===u.track?'activeTrack':''}" onclick="switchTrack('${k}')">${sys.tracks[k].name}</button>`).join('');document.getElementById('forest').innerHTML='🌳'.repeat(Math.min(u.trees||0,20))+(u.dead?`<br>💀 مات منك ${u.dead} شجرة`:'');let myKey=u.system+'_'+u.track;let sorted=Object.keys(DB.users).filter(id=> (DB.users[id].system||'american')===u.system && (DB.users[id].track||'')===u.track).sort((a,b)=>DB.users[b].points-DB.users[a].points);document.getElementById('board').innerHTML=sorted.map((id,i)=>`${i+1}. ${DB.users[id].name} - ${DB.users[id].points} نقطة - 🔥${DB.users[id].streak} - 🌳${DB.users[id].trees||0}`).join('<br>')||'مفيش حد في مسارك لسه';let colors={Bronze:'#cd7f32',Silver:'#c0c0c0',Gold:'#ffd700'};document.getElementById('leagueBox').innerHTML=`<div style="background:${colors[u.league]};color:#000;padding:12px;border-radius:14px;text-align:center;font-weight:bold">دوريك: ${u.league} - ${u.points} نقطة<br>${u.league==='Bronze'?'فاضل '+(800-u.points)+' نقطة للـ Silver':u.league==='Silver'?'فاضل '+(2000-u.points)+' نقطة للـ Gold':'انت في أعلى دوري 🏆'}</div>`;let chHtml='';DB.chals.filter(c=>!c.sys||c.sys==='all'||c.sys===u.system).forEach(c=>{chHtml+=`<div style="border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:12px;margin:5px"><b>${c.title}</b><br>مشاركين: ${c.joined.length} | خلصوا: ${c.done.length}<br>`;if(!c.joined.includes(current))chHtml+=`<button onclick="joinCh(${c.id})">Join</button>`;else chHtml+='مشارك ✅ ';if(current==='hefzy')c.joined.forEach(uid=>{if(!c.done.includes(uid))chHtml+=`<br><button class="hostBtn" onclick="approveCh(${c.id},'${uid}')">خلص ✅ ${DB.users[uid].name} +400</button>`});chHtml+='</div>';});document.getElementById('challenges').innerHTML=chHtml||'مفيش تحديات';let now=new Date();let mMin=0,yMin=0,total=0;Object.keys(u.history).forEach(d=>{let dt=new Date(d);let mins=u.history[d];total+=mins;if(dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth())mMin+=mins;if(dt.getFullYear()===now.getFullYear())yMin+=mins;});document.getElementById('monthH').innerText=(mMin/60).toFixed(1);document.getElementById('yearH').innerText=(yMin/60).toFixed(1);document.getElementById('totalH').innerText=(total/60).toFixed(1);document.getElementById('bySubject').innerHTML=Object.keys(u.bySubject||{}).map(s=>`${s}: ${(u.bySubject[s]/60).toFixed(1)} ساعة`).join('<br>')||'لسه';let chart='';for(let i=29;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let ds=d.toDateString();let mins=u.history[ds]||0;chart+=`<div style="height:${Math.max(5,mins/2)}px" title="${ds} ${mins}د"></div>`;}document.getElementById('chart').innerHTML=chart;document.getElementById('chatBox').innerHTML=DB.chat.filter(m=>!m.key||m.key===myKey).map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text||''} ${m.media?(m.type.startsWith('video')?`<video src="${m.media}" controls></video>`:`<img src="${m.media}">`):''}</div>`).join('')+(DB.chatLocked?'<p>🔒 مقفول</p>':'');document.getElementById('dmBox').innerHTML=DB.dms.filter(m=>m.from===current||current==='hefzy').map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text}</div>`).join('')||'مفيش رسايل';if(u.examDate){let diff=Math.ceil((new Date(u.examDate)-new Date())/(1000*60*60*24));let done=total/60;let left=Math.max(0,u.examGoal-done);let perDay=diff>0?(left/diff).toFixed(1):0;document.getElementById('examInfo').innerHTML=`<b>فاضل ${diff} يوم</b><br>ذاكرت ${done.toFixed(1)} / ${u.examGoal} ساعة<br>فاضل ${left.toFixed(1)} ساعة، يعني ${perDay} ساعة كل يوم`;}setInterval(()=>{if(DB.users[current]&&DB.users[current].startTime){let mode=DB.users[current].startMode||'25';let elapsed=Math.floor((Date.now()-DB.users[current].startTime)/1000);let totalSec=mode==='0'?elapsed:(parseInt(mode)*60-elapsed);if(totalSec<0)totalSec=0;let h=String(Math.floor(totalSec/3600)).padStart(2,'0'),mi=String(Math.floor(totalSec%3600/60)).padStart(2,'0'),sec=String(totalSec%60).padStart(2,'0');document.getElementById('timer').innerText=mode==='0'?`${h}:${mi}:${sec}`:`${mi}:${sec}`;}},1000);}
-updateTrackOptions('login');
-window.onload=()=>{updateTrackOptions('login');if(current&&DB.users[current]){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';render();}};
+function render(){if(!current||!DB.users[current])return;let u=DB.users[current];if(!u.system)u.system='american';if(!u.year)u.year=Object.keys(SYSTEMS[u.system].years)[0];let tracks=getTracks(u.system,u.year);if(!tracks[u.track])u.track=Object.keys(tracks)[0];let sys=SYSTEMS[u.system];let trackName=tracks[u.track];let subjects=getSubjects(u.system,u.year,u.track);updateLeague();let today=new Date().toDateString();let todayMin=u.history[today]||0;document.getElementById('tSystem').innerText=sys.name;document.getElementById('tYear').innerText=sys.years[u.year];document.getElementById('tTrack').innerText=trackName;document.querySelectorAll('.sysName2').forEach(e=>e.innerText=sys.name+' - '+sys.years[u.year]+' - '+trackName);document.getElementById('trackTitle').innerText=sys.trackLabel;document.getElementById('tStreak').innerText=u.streak;document.getElementById('tFreeze').innerText=u.freeze||0;document.getElementById('tToday').innerText=todayMin;document.getElementById('tPoints').innerText=u.points;document.getElementById('tTrees').innerText=u.trees||0;document.getElementById('tLeague').innerText=u.league||'Bronze';document.getElementById('hostPanel').style.display=current==='hefzy'?'block':'none';document.getElementById('hostChatCtrl').style.display=current==='hefzy'?'block':'none';document.getElementById('subject').innerHTML=subjects.map(s=>`<option>${s}</option>`).join('');['american','thanawy','baccalaureate'].forEach(s=>{let b=document.getElementById('btn-'+s);if(b)b.classList.toggle('activeSys',s===u.system);});document.getElementById('yearButtons').innerHTML=Object.keys(sys.years).map(k=>`<button class="trackBtn ${k===u.year?'activeTrack':''}" onclick="switchYear('${k}')">${sys.years[k]}</button>`).join('');document.getElementById('trackButtons').innerHTML=Object.keys(tracks).map(k=>`<button class="trackBtn ${k===u.track?'activeTrack':''}" onclick="switchTrack('${k}')">${tracks[k]}</button>`).join('');document.getElementById('forest').innerHTML='🌳'.repeat(Math.min(u.trees||0,20))+(u.dead?`<br>💀 مات منك ${u.dead} شجرة`:'');let myKey=u.system+'_'+u.year+'_'+u.track;let sorted=Object.keys(DB.users).filter(id=> (DB.users[id].system||'american')===u.system && (DB.users[id].year||'')===u.year && (DB.users[id].track||'')===u.track).sort((a,b)=>DB.users[b].points-DB.users[a].points);document.getElementById('board').innerHTML=sorted.map((id,i)=>`${i+1}. ${DB.users[id].name} - ${DB.users[id].points} نقطة - 🔥${DB.users[id].streak} - 🌳${DB.users[id].trees||0}`).join('<br>')||'مفيش حد في مسارك لسه';let colors={Bronze:'#cd7f32',Silver:'#c0c0c0',Gold:'#ffd700'};document.getElementById('leagueBox').innerHTML=`<div style="background:${colors[u.league]};color:#000;padding:12px;border-radius:14px;text-align:center;font-weight:bold">دوريك: ${u.league} - ${u.points} نقطة<br>${u.league==='Bronze'?'فاضل '+(800-u.points)+' نقطة للـ Silver':u.league==='Silver'?'فاضل '+(2000-u.points)+' نقطة للـ Gold':'انت في أعلى دوري 🏆'}</div>`;let chHtml='';DB.chals.filter(c=>!c.sys||c.sys==='all'||c.sys===u.system).forEach(c=>{chHtml+=`<div style="border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:12px;margin:5px"><b>${c.title}</b><br>مشاركين: ${c.joined.length} | خلصوا: ${c.done.length}<br>`;if(!c.joined.includes(current))chHtml+=`<button onclick="joinCh(${c.id})">Join</button>`;else chHtml+='مشارك ✅ ';if(current==='hefzy')c.joined.forEach(uid=>{if(!c.done.includes(uid))chHtml+=`<br><button class="hostBtn" onclick="approveCh(${c.id},'${uid}')">خلص ✅ ${DB.users[uid].name} +400</button>`});chHtml+='</div>';});document.getElementById('challenges').innerHTML=chHtml||'مفيش تحديات';let now=new Date();let mMin=0,yMin=0,total=0;Object.keys(u.history).forEach(d=>{let dt=new Date(d);let mins=u.history[d];total+=mins;if(dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth())mMin+=mins;if(dt.getFullYear()===now.getFullYear())yMin+=mins;});document.getElementById('monthH').innerText=(mMin/60).toFixed(1);document.getElementById('yearH').innerText=(yMin/60).toFixed(1);document.getElementById('totalH').innerText=(total/60).toFixed(1);document.getElementById('bySubject').innerHTML=Object.keys(u.bySubject||{}).map(s=>`${s}: ${(u.bySubject[s]/60).toFixed(1)} ساعة`).join('<br>')||'لسه';let chart='';for(let i=29;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let ds=d.toDateString();let mins=u.history[ds]||0;chart+=`<div style="height:${Math.max(5,mins/2)}px" title="${ds} ${mins}د"></div>`;}document.getElementById('chart').innerHTML=chart;document.getElementById('chatBox').innerHTML=DB.chat.filter(m=>!m.key||m.key===myKey).map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text||''} ${m.media?(m.type.startsWith('video')?`<video src="${m.media}" controls></video>`:`<img src="${m.media}">`):''}</div>`).join('')+(DB.chatLocked?'<p>🔒 مقفول</p>':'');document.getElementById('dmBox').innerHTML=DB.dms.filter(m=>m.from===current||current==='hefzy').map(m=>`<div class="msg"><b>${m.name}:</b> ${m.text}</div>`).join('')||'مفيش رسايل';if(u.examDate){let diff=Math.ceil((new Date(u.examDate)-new Date())/(1000*60*60*24));let done=total/60;let left=Math.max(0,u.examGoal-done);let perDay=diff>0?(left/diff).toFixed(1):0;document.getElementById('examInfo').innerHTML=`<b>فاضل ${diff} يوم</b><br>ذاكرت ${done.toFixed(1)} / ${u.examGoal} ساعة<br>فاضل ${left.toFixed(1)} ساعة، يعني ${perDay} ساعة كل يوم`;}setInterval(()=>{if(DB.users[current]&&DB.users[current].startTime){let mode=DB.users[current].startMode||'25';let elapsed=Math.floor((Date.now()-DB.users[current].startTime)/1000);let totalSec=mode==='0'?elapsed:(parseInt(mode)*60-elapsed);if(totalSec<0)totalSec=0;let h=String(Math.floor(totalSec/3600)).padStart(2,'0'),mi=String(Math.floor(totalSec%3600/60)).padStart(2,'0'),sec=String(totalSec%60).padStart(2,'0');document.getElementById('timer').innerText=mode==='0'?`${h}:${mi}:${sec}`:`${mi}:${sec}`;}},1000);}
+updateLoginOptions();
+window.onload=()=>{updateLoginOptions();if(current&&DB.users[current]){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';render();}};
 </script></body></html>
